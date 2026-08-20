@@ -27,6 +27,8 @@ Grab the latest ARM64 ISO image from [here](https://github.com/nextbsd-redux/nex
 
 * On the Network screen select Bridged (Advanced) for network mode
 
+<img width="1099" height="903" alt="Screenshot 2026-08-20 at 6 29 39 PM" src="https://github.com/user-attachments/assets/e61fa4a5-e505-46a7-bb4b-ba93bab1cb78" />
+
 ## Installing NextBSD
 
 * Login as root (no password) after booting the VM and type the following
