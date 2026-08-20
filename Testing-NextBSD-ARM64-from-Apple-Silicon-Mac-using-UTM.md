@@ -1,5 +1,3 @@
-# Testing NextBSD ARM64 from Apple Silicon Mac using UTM
-
 ## Create the VM
 
 * Click + to open the VM creation wizard
