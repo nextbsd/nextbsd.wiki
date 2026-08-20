@@ -4,9 +4,24 @@
 
 * Click + to open the VM creation wizard
 
-* Click Virtualize
+* Click Virtualize on the first screen named Start
 
-* Click Linux
+* Click Linux under Preconfigured
 
-* Click continue through the remaining screen default settings are fine
+* Leave the default settings and click Continue on the Hardware screen
+
+* On the virtualization screen also leave the default settings but click Browse to choose the ISO, select the ISO, and click continue
+
+* On the storage screen leave the default settings and click Continue
+
+* On the Shared Directory screen leave the default settings and click Continue
+
+* Name the VM NextBSD or whatever you like and click Save
+
+## Optionally installing Gershwin Desktop
+
+
+
+
+
 
