@@ -54,6 +54,8 @@ git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Dev
 /Developer/Library/Scripts/bootstrap.sh
 BRANCH=dev /Developer/Library/Scripts/checkout.sh
 cd /Developer && make install
+. /System/Library/Scripts/GNUstep.sh
+dscli init
 ```
 
 
