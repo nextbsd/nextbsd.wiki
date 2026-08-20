@@ -43,13 +43,13 @@ nextbsd-installer
 
 ### Optionally installing Gershwin Desktop
 
-After installation login as root locally via the console or use this command to ssh remotely from your Mac
+After installation login as root locally via the UTM VM console or use this command to ssh remotely from your Mac
 
 ```
 ssh root@virt-10-0
 ```
 
-In the case of multiple NextBSD VM's you can confirm the hostname by typing `hostname` as root from a local console.
+In the case of multiple NextBSD VM's you can confirm the hostname by typing `hostname` as root from the UTM VM console.
 
 After logging in the following process will install the bleeding edge version of Gershwin Desktop from developer branches which is more useful for testing resolution change functionality and other new items.
 
