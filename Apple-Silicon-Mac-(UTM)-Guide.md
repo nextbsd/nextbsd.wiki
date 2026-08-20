@@ -43,7 +43,9 @@ nextbsd-installer
 
 ### Optionally installing Gershwin Desktop
 
-After installation login as root either locally or `ssh root@virt-10-0` you can confirm the hostname by typing `hostname` as root.
+After installation login as root locally via the console or use this command to ssh remotely from your mac
+
+`ssh root@virt-10-0` in the case of multiple NextBSD VM's you can confirm the hostname by typing `hostname` as root from a local console.
 
 After logging in the following process will install the bleeding edge version of Gershwin Desktop from developer branches which is more useful for testing resolution change functionality and other new items.
 
