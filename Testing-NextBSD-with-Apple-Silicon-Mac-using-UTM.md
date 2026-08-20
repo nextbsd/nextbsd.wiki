@@ -37,7 +37,7 @@ nextbsd-installer
 
 * Press right arrow to select Shut Down and press enter on the final screen
 
-* Right click the VM again and eject the ISO media used for the install
+* After the VM is powered down click CD/DVD and click clear to eject the media used for the install
 
 ## Optionally installing Gershwin Desktop
 
