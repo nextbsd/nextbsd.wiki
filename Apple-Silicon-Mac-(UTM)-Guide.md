@@ -19,7 +19,7 @@ Grab the latest ARM64 ISO image from [here](https://github.com/nextbsd-redux/nex
 * Name the VM NextBSD or whatever you like and click Save
 
 
-### Optionally enable bridged mode (useful for ssh)
+### Optionally enable bridged mode (required for ssh)
 
 * Right click the new VM
 
