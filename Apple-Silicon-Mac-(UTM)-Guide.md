@@ -25,7 +25,8 @@ Grab the latest ARM64 ISO image from [here](https://github.com/nextbsd-redux/nex
 
 * Click edit and select Network
 
-* On the Network screen select Bridged (Advanced) for network mode (note for wifi automatic may not work adapter may need to be chosen!)
+* On the Network screen select Bridged (Advanced) for network mode
+  * For wifi automatic may not work adapter may need to be chosen!
 
 <img width="100%" alt="Screenshot of the login window" src="https://github.com/user-attachments/assets/e61fa4a5-e505-46a7-bb4b-ba93bab1cb78" />
 
