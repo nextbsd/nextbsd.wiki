@@ -48,7 +48,12 @@ After installation login as root either locally or `ssh root@virt-10-0` you can 
 After logging in the following process will install the bleeding edge version of Gershwin Desktop from developer branches which is more useful for testing resolution change functionality and other new items.
 
 ```
-pkg install xlibre -y
+pkg update
+pkg install -y xlibre git
+git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Developer
+/Developer/Library/Scripts/bootstrap.sh
+BRANCH=dev /Developer/Library/Scripts/checkout.sh
+cd /Developer && make install
 ```
 
 
