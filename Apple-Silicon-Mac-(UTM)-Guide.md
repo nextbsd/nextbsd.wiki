@@ -17,7 +17,7 @@
 * Name the VM NextBSD or whatever you like and click Save
 
 
-### Optionally edit the VM settings to enable bridged mode (useful for ssh)
+### Optionally enable bridged mode (useful for ssh)
 
 * Right click the new VM
 
