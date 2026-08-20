@@ -74,5 +74,5 @@ reboot
 
 After the reboot is complete you can login as `admin` with no password.  Passwords can be set and users can be managed with `sudo dscli`.
 
-<img width="100%" alt="Screenshot of the Gershwin desktop" src="https://github.com/user-attachments/asset-d343c47b35cd" />
+![Screenshot of the Gershwin desktop](https://github.com/user-attachments/assets/8b0bfe69-73cc-41af-8817-d343c47b35cd)
 
