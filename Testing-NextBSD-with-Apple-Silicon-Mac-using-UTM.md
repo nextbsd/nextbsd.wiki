@@ -39,7 +39,7 @@ nextbsd-installer
 
 * After the VM is powered down click CD/DVD and click clear to eject the media used for the install
 
-## Optionally installing Gershwin Desktop
+### Optionally installing Gershwin Desktop
 
 After installation login as root either locally or `ssh root@virt-10-0` you can confirm the hostname by typing `hostname` as root.
 
