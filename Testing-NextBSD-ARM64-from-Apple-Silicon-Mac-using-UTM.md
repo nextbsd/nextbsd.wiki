@@ -27,10 +27,24 @@
 
 * On the Network screen select Bridged (Advanced) for network mode
 
+## Installing NextBSD
+
+* Login as root (no password) after booting the VM and type the following
+
+```
+nextbsd-installer
+```
+
+* Shut down the VM on the final screen and eject the ISO media used for the install
+
 ## Optionally installing Gershwin Desktop
 
 After installation login as root either locally or `ssh root@virt-10-0` you can confirm the hostname by typing `hostname` as root.
 
+After logging in the following process will install the bleeding edge version of Gershwin Desktop from developer branches which is more useful for testing resolution change functionality and other new items.
+
+```
+pkg install xlibre -y
 
 
 
