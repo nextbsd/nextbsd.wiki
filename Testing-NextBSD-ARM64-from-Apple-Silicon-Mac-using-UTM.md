@@ -35,7 +35,11 @@
 nextbsd-installer
 ```
 
-* Shut down the VM on the final screen and eject the ISO media used for the install
+* Click enter on the first screen and select the disk normally `vtbd0` and press enter
+
+* Press right arrow to select Shut Down and press enter on the final screen
+
+* Right click the VM again and eject the ISO media used for the install
 
 ## Optionally installing Gershwin Desktop
 
@@ -45,8 +49,6 @@ After logging in the following process will install the bleeding edge version of
 
 ```
 pkg install xlibre -y
-
-
-
+```
 
 
