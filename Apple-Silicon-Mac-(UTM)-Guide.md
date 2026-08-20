@@ -56,6 +56,11 @@ BRANCH=dev /Developer/Library/Scripts/checkout.sh
 cd /Developer && make install
 . /System/Library/Makefiles/GNUstep.sh
 dscli init
+cd /System/Library/LaunchDaemons/
+fetch -o /System/Library/LaunchDaemons/org.gnustep.gdomap.plist https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main/targets/nextbsd/overlays/System/Library/LaunchDaemons/org.gnustep.gdomap.plist
+fetch -o /System/Library/LaunchDaemons/org.freedesktop.dbus-system.plist https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main/targets/nextbsd/overlays/System/Library/LaunchDaemons/org.freedesktop.dbus-system.plist
+fetch -o /System/Library/LaunchDaemons/io.github.gershwin-desktop.dshelper.plist https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main/targets/nextbsd/overlays/System/Library/LaunchDaemons/io.github.gershwin-desktop.dshelper.plist
+fetch -o /System/Library/LaunchDaemons/io.github.gershwin-desktop.loginwindow.plist https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main/targets/nextbsd/overlays/System/Library/LaunchDaemons/io.github.gershwin-desktop.loginwindow.plist
 ```
 
 
