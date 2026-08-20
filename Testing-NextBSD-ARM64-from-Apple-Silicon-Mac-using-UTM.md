@@ -18,7 +18,18 @@
 
 * Name the VM NextBSD or whatever you like and click Save
 
+
+### Optionally edit the VM settings to enable bridged mode
+
+* Right click the new VM
+
+* Click edit and select Network
+
+* On the Network screen select Bridged (Advanced) for network mode
+
 ## Optionally installing Gershwin Desktop
+
+After installation login as root either locally or `ssh root@virt-10-0` you can confirm the hostname by typing `hostname` as root.
 
 
 
