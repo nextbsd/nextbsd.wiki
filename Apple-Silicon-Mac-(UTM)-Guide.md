@@ -1,3 +1,5 @@
+Grab the latest ARM64 ISO image from [here](https://github.com/nextbsd-redux/nextbsd/releases/tag/continuous)
+
 ## Create the VM
 
 * Click + to open the VM creation wizard
