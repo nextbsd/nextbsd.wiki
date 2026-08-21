@@ -107,6 +107,15 @@ ipconfig ifcount           # number of interfaces
 publishes results into `configd`'s `SCDynamicStore`, where other daemons read
 them.
 
+**Static addressing is on the way.** Interfaces are configured by DHCP today.
+Manual addressing is tracked in
+[nextbsd-userland#58](https://github.com/nextbsd-redux/nextbsd-userland/issues/58),
+and the Network preference pane that will expose it — along with DNS and search
+domains — in [nextbsd#396](https://github.com/nextbsd-redux/nextbsd/issues/396).
+Both are open; follow them for progress, or say hello in
+[Discussions](https://github.com/orgs/nextbsd-redux/discussions) if you need it
+sooner.
+
 ### `dns-sd(1)` — Bonjour / DNS-SD
 
 NextBSD ships Apple's `mDNSResponder` with its full client API.
