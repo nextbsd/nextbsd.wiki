@@ -51,11 +51,14 @@ Coming from FreeBSD, three things will surprise you immediately:
 2. **There is no `kldload` — and nothing to configure.** The `kld*` command-line
    tools are deliberately removed; `kextload`, `kextunload` and `kextstat`
    replace them. (The `kld` *syscalls* remain — only the CLI front-ends are
-   gone.) There is also no driver setup anywhere: `if_em_load="YES"` in
-   `loader.conf`, `kld_list` in `rc.conf` — none of it has an equivalent here.
-   `kextd` matches drivers to hardware by device ID at boot, so a supported
-   card works because it is plugged in, not because you listed it. See
-   [Hardware Support](Hardware-Support).
+   gone.) There is also no driver setup anywhere — no `if_em_load="YES"` in
+   `loader.conf`, no `kld_list="i915kms"` in `rc.conf`, and no `rc.conf` to put
+   them in. **Graphics included:** there is no `drm-kmod` to install and no KMS
+   module to enable — and because NextBSD ports KMS drivers FreeBSD does not
+   ship, a VM's virtual GPU gets real KMS, so there is usually no display-server
+   configuration to write either. `kextd` matches every driver, GPUs among them, to hardware
+   by device ID at boot, so a supported card works because it is plugged in,
+   not because you listed it. See [Hardware Support](Hardware-Support).
 3. **`ipconfig` is not `ifconfig`.** NextBSD ships Darwin's `ipconfig`, a
    different tool with a different CLI. Both it and FreeBSD's `ifconfig` are
    present.

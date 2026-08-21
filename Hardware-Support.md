@@ -134,6 +134,35 @@ chipsets — a laptop could boot with its Ethernet and Wi-Fi both present and
 neither driver loaded, while qemu worked fine and CI stayed green. The present
 scan is authoritative: it looks at what is actually on the bus.
 
+### Graphics work the same way
+
+This is worth stating separately, because on FreeBSD graphics is the one driver
+everybody configures by hand: install `drm-kmod` from ports, then
+`kld_list="i915kms"` in `rc.conf` or `i915kms_load="YES"` in `loader.conf`.
+
+**None of that applies.** The DRM core and the GPU drivers are kexts with
+generated IOKitPersonalities like any other, and they go through the same
+match → `kextd` → load → bind path. In a VM, `card0` appears with nothing
+loaded by hand — the CI boot test asserts exactly that, failing if the device
+only shows up after a manual `kextload`.
+
+One consequence to expect: **autoload is asynchronous.** The kernel matcher
+hands `kextd` a load request and `kextd` services it on its own schedule, so a
+GPU may take a second or two after boot to appear rather than being present the
+instant userland starts. That is normal, not a fault.
+
+And the display server usually needs no setup either — for a reason specific to
+this project. `drm-kmod` builds the DRM core plus i915, amdgpu and radeon, but
+ships **no** bochs, virtio-gpu or vmwgfx driver. On FreeBSD that means a VM has
+no KMS driver for its virtual GPU at all, and X falls back to `scfb` or VESA,
+usually with a hand-written `xorg.conf` to say so.
+
+NextBSD vendors those missing drivers, so a virtual GPU gets **real KMS** with a
+`card0` DRM node. A display server can take the ordinary modesetting path
+instead of a fallback, which in practice means no `xorg.conf` to write and no
+driver to name — the same "it just works" the physical-GPU case gets on FreeBSD,
+extended to the virtual GPUs that are how most people actually run this.
+
 So the diagnostic question is never "did I load the module?" but "does anything
 claim this device?":
 
