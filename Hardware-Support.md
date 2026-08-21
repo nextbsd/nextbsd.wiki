@@ -108,7 +108,47 @@ If you have opinions on BLE versus classic, or hardware you want working, the
 ticket and
 [Discussions](https://github.com/orgs/nextbsd-redux/discussions) are both open.
 
+## How drivers load
+
+**You do not configure drivers.** There is no `loader.conf` entry, no
+`rc.conf` line, no module list — FreeBSD's `if_em_load="YES"` and `kld_list`
+have no equivalent, and neither does anything in `rc.conf`, which does not exist
+at all. A supported card works because it is present, not because you declared
+it.
+
+The chain, from build to boot:
+
+1. Each kext carries **IOKitPersonalities** — the table of PCI device IDs it
+   claims. For the Intel drivers these are generated from the driver source at
+   build time rather than hand-written, so they cannot drift from the driver.
+2. `kextd(8)` starts from launchd and pushes those personalities into the
+   **in-kernel IOKit catalogue**.
+3. On every push the kernel actively **rescans the live PCI tree** and requests
+   a load for any device that is present, driver-less, and claimed by the
+   catalogue.
+4. The kext loads and the device attaches.
+
+Step 3 matters more than it looks. An earlier design only re-checked devices
+that a `device_nomatch` event had queued at boot, which was unreliable on real
+chipsets — a laptop could boot with its Ethernet and Wi-Fi both present and
+neither driver loaded, while qemu worked fine and CI stayed green. The present
+scan is authoritative: it looks at what is actually on the bus.
+
+So the diagnostic question is never "did I load the module?" but "does anything
+claim this device?":
+
+```sh
+pciconf -lv | grep -B3 none     # devices with no driver attached
+kextstat                        # what did load
+```
+
+If your card shows as `none` and `kextstat` has nothing for it, there is no kext
+claiming that device ID — see the tables above for what exists.
+
 ## Working with kexts
+
+Loading by hand is for development and debugging; normal operation needs none of
+it.
 
 ```sh
 kextstat                                        # what's loaded right now
@@ -116,8 +156,8 @@ kextload   /System/Library/Extensions/Foo.kext
 kextunload /System/Library/Extensions/Foo.kext
 ```
 
-`kextd(8)` runs from launchd and handles matching at boot. Remember that
-`kldload` and `kldstat` do **not** exist here — they were deliberately removed.
+Remember that `kldload` and `kldstat` do **not** exist here — they were
+deliberately removed.
 
 ## Current limits
 
