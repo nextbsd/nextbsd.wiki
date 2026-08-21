@@ -1,6 +1,7 @@
+**[NextBSD Wiki](Home)**
+
 ### Start here
 
-- **[Home](Home)**
 - [Getting Started](Getting-Started)
 - [Apple Silicon Mac (UTM)](<Apple-Silicon-Mac-(UTM)-Guide>)
 - [Installing NextBSD](Installing-NextBSD)
@@ -10,6 +11,7 @@
 
 - [Command Reference](Command-Reference)
 - [Service Management with launchd](Service-Management-with-launchd)
+- [Hardware Support](Hardware-Support)
 - [Filesystem Layout](Filesystem-Layout)
 
 ### Understanding it
