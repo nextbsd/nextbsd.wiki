@@ -12,6 +12,7 @@
 - [Command Reference](Command-Reference)
 - [Service Management with launchd](Service-Management-with-launchd)
 - [Hardware Support](Hardware-Support)
+- [Wireless Networking](Wireless-Networking)
 - [Filesystem Layout](Filesystem-Layout)
 
 ### Understanding it

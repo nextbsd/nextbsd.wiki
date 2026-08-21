@@ -120,10 +120,24 @@ Related: `mDNSResponder(8)`, `dnsextd(8)`, `nss_mdns.conf(5)`.
 
 ### `wlan(8)` — wireless
 
-Wireless is managed by `wland(8)`, started from
-`/System/Library/LaunchDaemons/org.nextbsd.wland.plist`, with `wlan(8)` as the
-control tool. Coverage depends on having a driver kext for your card — see
-`kextstat` output.
+`wland(8)` owns 802.11 and is started by launchd; `wlan` is how you talk to it.
+
+```sh
+wlan list                            # interfaces wland manages
+wlan scan                            # SSID, BSSID, signal, channel, security
+wlan connect Home hunter2hunter2     # join, and remember the network
+wlan status                          # current association
+wlan disconnect                      # leave, and stop autojoining
+```
+
+Every command takes an optional trailing interface; omit it and `wlan` uses the
+first interface `wland` owns. Omit the passphrase for an open network.
+
+If `wlan status` reports `associated` rather than `connected`, you have no IP
+**on purpose** — the port is not keyed yet and `ipconfigd` deliberately holds
+DHCP until the 4-way handshake finishes. See
+**[Wireless Networking](Wireless-Networking)** for that distinction and for
+troubleshooting.
 
 ---
 
