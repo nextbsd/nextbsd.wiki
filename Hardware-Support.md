@@ -8,6 +8,16 @@ There is no `.ko` module tree to fall back on: `/boot/kernel` holds only the
 kernel itself, so anything not compiled in must arrive as a kext. See
 **[Filesystem Layout](Filesystem-Layout)** for why.
 
+## What ships per architecture
+
+Both architectures package kexts, in `NextBSD-kernel-extensions`:
+
+| | amd64 | arm64 |
+|---|---|---|
+| **Kexts** | 17 | 7 |
+| **Graphics** | virtio-gpu, Bochs, VirtualBox, Intel, AMD, Radeon, NVIDIA | virtio-gpu |
+| **Network** | Intel wireless + Ethernet | — |
+
 ## Graphics (KMS)
 
 Kernel mode-setting drivers, built from Linux 6.12 DRM sources layered on
@@ -17,23 +27,29 @@ Kernel mode-setting drivers, built from Linux 6.12 DRM sources layered on
 
 The best-supported path today, because it is what CI boot-tests on every change.
 
-| Kext | Binds | Notes |
-|---|---|---|
-| `BochsGraphics.kext` | QEMU / Bochs VGA | The reference driver — CI boots a VM and verifies it binds |
-| `VirtIOGraphics.kext` | virtio-gpu | QEMU, KVM, UTM. Builds for **both** amd64 and arm64 |
-| `VBoxGraphics.kext` | VirtualBox (`80ee:beef`) | amd64 |
+| Kext | Binds | amd64 | arm64 |
+|---|---|:--:|:--:|
+| `VirtIOGraphics.kext` | virtio-gpu — QEMU, KVM, UTM | ✓ | ✓ |
+| `BochsGraphics.kext` | QEMU / Bochs VGA | ✓ | — |
+| `VBoxGraphics.kext` | VirtualBox (`80ee:beef`) | ✓ | — |
+
+`BochsGraphics` is the reference driver: CI boots a VM and verifies it binds.
+`VirtIOGraphics` is the one that matters on Apple Silicon, since virtio-gpu is
+what UTM gives an arm64 guest.
 
 If you are running NextBSD in a VM — which is how most people meet it — one of
 these is what puts a console on your screen.
 
 ### Physical GPUs
 
+All amd64 only.
+
 | Kext | Hardware |
 |---|---|
 | `IntelGraphics.kext` | Intel integrated (i915) |
 | `AMDGraphics.kext` | AMD (amdgpu) |
 | `RadeonGraphics.kext` | older AMD/ATI (radeon) |
-| `NVIDIAGraphics595.kext` | NVIDIA, 595 series driver |
+| `NVIDIAGraphics595.kext`, `NVIDIACore595.kext`, `NVIDIAModeset595.kext` | NVIDIA, 595 series |
 
 ### Shared support kexts
 
@@ -41,17 +57,23 @@ The small virtual-GPU drivers rest on a helper layer that `drm-kmod` does not
 ship, vendored and built as its own kexts so two drivers cannot collide on
 exported symbols:
 
+These ship on **both** architectures.
+
 | Kext | Provides |
 |---|---|
 | `IOGraphics.kext` | The DRM core |
 | `IOGraphicsExtras.kext` | Simple-KMS, VRAM GEM and shadow-plane helpers |
 | `IOGraphicsShmem.kext` | shmem GEM plus fbdev-over-shmem |
+| `TTM.kext` | The TTM memory manager |
+| `DMABuf.kext` | Buffer sharing between drivers |
 | `LinuxVirtIO.kext` | The LinuxKPI virtio shim — FreeBSD's LinuxKPI has no virtio at all |
 
 As the graphics work puts it: *the cost of a small virtual-GPU driver is the
 helper layer, not the driver.*
 
 ## Networking
+
+amd64 only.
 
 | Kext | Hardware |
 |---|---|
@@ -65,12 +87,6 @@ the driver it binds.
 
 Beyond these, everything the FreeBSD-derived kernel supports natively still
 works; kexts are for drivers that are loadable rather than compiled in.
-
-## Serial
-
-| Kext | Provides |
-|---|---|
-| `Nmdm.kext` | Null-modem pseudo-serial devices |
 
 ## Working with kexts
 
@@ -90,8 +106,10 @@ Worth knowing before you plan around any of this:
 - **The graphics kext series is explicitly experimental.** It builds and boot-tests
   in CI, and `BochsGraphics` is verified binding inside a booted VM, but it is
   young code under active development.
-- **The `NextBSD-kernel-extensions` package is amd64-only today.** arm64 systems
-  get the kernel and userland packages; kexts are not yet packaged for them.
+- **arm64 gets graphics, not much else.** Its seven kexts are the virtio-gpu
+  stack; the Bochs and VirtualBox drivers, every physical-GPU kext, and the
+  Intel network kexts are amd64 only. That is the right shape for now — an arm64
+  NextBSD overwhelmingly runs under UTM or QEMU, where virtio-gpu *is* the GPU.
 - **Coverage is narrow by BSD standards.** This is a young project — the driver
   list above is the list, not a sample.
 - Kexts are built against the exact kernel config and source they will load into,

@@ -42,7 +42,7 @@ pkg install NextBSD-everything    # base + kernel + userland
 |---|:--:|:--:|---|
 | `NextBSD-freebsd-compat` | ✓ | ✓ | Base: libc, PAM, FreeBSD-source commands |
 | `NextBSD-kernel` | ✓ | ✓ | The kernel |
-| `NextBSD-kernel-extensions` | ✓ | — | Driver kexts (amd64 only today) |
+| `NextBSD-kernel-extensions` | ✓ | ✓ | Driver kexts — 17 on amd64, the 7-kext virtio-gpu stack on arm64 |
 | `NextBSD-userland` | ✓ | ✓ | Darwin Mach runtime and daemons |
 | `NextBSD-everything` | ✓ | ✓ | Meta-package depending on all of the above |
 
