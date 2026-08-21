@@ -86,6 +86,28 @@ the driver it binds.
 Beyond these, everything the FreeBSD-derived kernel supports natively still
 works; kexts are for drivers that are loadable rather than compiled in.
 
+## Bluetooth
+
+**Not supported yet, and nothing to work around.** There is no Bluetooth in the
+kernel and no daemon in userland — pairing a device is not currently possible.
+
+It is being designed from scratch rather than ported. `launchd`, `configd` and
+`mDNSResponder` all came from open Darwin source; Apple's Bluetooth stack is
+`blued` behind the closed IOBluetooth framework, so there is nothing to vendor.
+The likely shape is FreeBSD's netgraph Bluetooth stack underneath a
+NextBSD-shaped daemon and CLI, following the same split `wland` and `wlan(8)`
+already use for wireless — see **[Wireless Networking](Wireless-Networking)** for
+what that looks like in practice.
+
+Design and phasing are tracked in
+**[nextbsd#412](https://github.com/nextbsd-redux/nextbsd/issues/412)**. Keyboards
+and mice (HID) come before headsets — Bluetooth audio has no FreeBSD stack to
+inherit, so it is a project of its own.
+
+If you have opinions on BLE versus classic, or hardware you want working, the
+ticket and
+[Discussions](https://github.com/orgs/nextbsd-redux/discussions) are both open.
+
 ## Working with kexts
 
 ```sh
