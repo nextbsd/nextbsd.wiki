@@ -1,4 +1,12 @@
-Grab the latest ARM64 ISO image from [here](https://github.com/nextbsd-redux/nextbsd/releases/tag/continuous)
+# Apple Silicon Mac (UTM) Guide
+
+Running NextBSD on an M-series Mac using [UTM](https://mac.getutm.app/), from
+download through to an optional [Gershwin](https://github.com/gershwin-desktop)
+desktop. For QEMU on other platforms, see [Getting Started](Getting-Started).
+
+## Download the image
+
+Grab the latest ARM64 ISO image from the [continuous release](https://github.com/nextbsd-redux/nextbsd/releases/tag/continuous).
 
 ## Create the VM
 
@@ -77,3 +85,8 @@ After the reboot is complete you can login as `admin` with no password.  Passwor
 
 ![Screenshot of the Gershwin desktop](https://github.com/user-attachments/assets/8b0bfe69-73cc-41af-8817-d343c47b35cd)
 
+## Where next
+
+- [Command Reference](Command-Reference) — the Darwin-derived commands worth trying first
+- [Service Management with launchd](Service-Management-with-launchd) — there is no `rc.conf` here
+- [Installing Packages](Installing-Packages) — pointing `pkg` at the NextBSD repository
