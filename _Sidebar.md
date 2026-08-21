@@ -13,7 +13,6 @@
 - [Service Management with launchd](Service-Management-with-launchd)
 - [Hardware Support](Hardware-Support)
 - [Wireless Networking](Wireless-Networking)
-- [Static IP Addresses](Static-IP-Addresses)
 - [Filesystem Layout](Filesystem-Layout)
 
 ### Understanding it
