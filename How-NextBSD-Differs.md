@@ -1,5 +1,3 @@
-# How NextBSD Differs
-
 NextBSD is derived from FreeBSD, and most of what you know still applies. The
 differences are concentrated in the system plumbing — process one, service
 management, logging, device events and network configuration — all of which come

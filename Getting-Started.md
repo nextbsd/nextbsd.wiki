@@ -1,5 +1,3 @@
-# Getting Started
-
 The fastest way to see NextBSD is to boot a published image in a VM. Nothing is
 installed, nothing is partitioned, and you can throw it away afterwards.
 

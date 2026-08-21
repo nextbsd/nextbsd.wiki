@@ -1,5 +1,3 @@
-# Installing NextBSD
-
 Booting the image gives you a live, working system. When you want it on a disk,
 `nextbsd-installer` does that.
 

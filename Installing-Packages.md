@@ -1,5 +1,3 @@
-# Installing Packages
-
 NextBSD uses **`pkg(8)`**, the same package manager as FreeBSD, and the kernel is
 ABI-compatible — so ordinary FreeBSD packages install and run.
 

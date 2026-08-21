@@ -1,5 +1,3 @@
-# Project Repositories
-
 NextBSD is assembled from a chain of repositories. Each publishes a rolling
 `continuous` artifact that the next stage ingests, so a change to the kernel
 flows automatically through to a bootable image.

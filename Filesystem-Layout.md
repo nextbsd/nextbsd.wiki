@@ -1,5 +1,3 @@
-# Filesystem Layout
-
 NextBSD uses an explicit **four-domain layout**. Every system resource lives
 under a domain root, so it is always clear who owns a file and whether an OS
 upgrade may replace it.

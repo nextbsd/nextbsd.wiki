@@ -1,5 +1,3 @@
-# NextBSD
-
 **A BSD whose system plumbing comes from Darwin.** `launchd` is PID 1, services
 are `.plist` files, hardware events flow through an in-kernel IOKit registry over
 Mach IPC, and the network is configured by `ipconfigd` talking to `configd` — all

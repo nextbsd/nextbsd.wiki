@@ -1,5 +1,3 @@
-# Command Reference
-
 NextBSD's userland is mostly Darwin-derived, so a number of familiar BSD tools
 are replaced by their Apple equivalents. Everything below ships on the image, and
 each entry names its manual page where one is installed — `man launchctl`,

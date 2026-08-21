@@ -1,5 +1,3 @@
-# Service Management with launchd
-
 NextBSD has **no `rc.conf` and no `rc.d` scripts**. `launchd` is PID 1, and every
 service is described by a property list.
 

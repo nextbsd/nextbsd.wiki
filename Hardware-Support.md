@@ -1,5 +1,3 @@
-# Hardware Support
-
 Drivers on NextBSD arrive as **kernel extensions** — `.kext` bundles managed with
 `kextload`, `kextunload` and `kextstat`, matched to hardware by the in-kernel
 IOKit registry rather than by `devd` rules.

@@ -1,5 +1,3 @@
-# Apple Silicon Mac (UTM) Guide
-
 Running NextBSD on an M-series Mac using [UTM](https://mac.getutm.app/), from
 download through to an optional [Gershwin](https://github.com/gershwin-desktop)
 desktop. For QEMU on other platforms, see [Getting Started](Getting-Started).
