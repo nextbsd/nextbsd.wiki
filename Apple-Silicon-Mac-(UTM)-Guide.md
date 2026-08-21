@@ -40,7 +40,7 @@ Grab the latest ARM64 ISO image from the [continuous release](https://github.com
 
 * Login as root (no password) after booting the VM and type the following
 
-```
+```sh
 nextbsd-installer
 ```
 
@@ -54,7 +54,7 @@ nextbsd-installer
 
 After installation login as root locally via the UTM VM console or use this command to ssh remotely from your Mac
 
-```
+```sh
 ssh root@virt-10-0
 ```
 
@@ -62,7 +62,7 @@ In the case of multiple NextBSD VM's you can confirm the hostname by typing `hos
 
 After logging in the following process will install the bleeding edge version of Gershwin Desktop from developer branches which is more useful for testing resolution change functionality and other new items.
 
-```
+```sh
 pkg update
 pkg install -y xlibre git
 git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Developer
@@ -72,10 +72,12 @@ cd /Developer && make install
 . /System/Library/Makefiles/GNUstep.sh
 dscli init
 cd /System/Library/LaunchDaemons/
-fetch -o /System/Library/LaunchDaemons/org.gnustep.gdomap.plist https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main/targets/nextbsd/overlays/System/Library/LaunchDaemons/org.gnustep.gdomap.plist
-fetch -o /System/Library/LaunchDaemons/org.freedesktop.dbus-system.plist https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main/targets/nextbsd/overlays/System/Library/LaunchDaemons/org.freedesktop.dbus-system.plist
-fetch -o /System/Library/LaunchDaemons/io.github.gershwin-desktop.dshelper.plist https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main/targets/nextbsd/overlays/System/Library/LaunchDaemons/io.github.gershwin-desktop.dshelper.plist
-fetch -o /System/Library/LaunchDaemons/io.github.gershwin-desktop.loginwindow.plist https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main/targets/nextbsd/overlays/System/Library/LaunchDaemons/io.github.gershwin-desktop.loginwindow.plist
+REPO=https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main
+BASE=$REPO/targets/nextbsd/overlays/System/Library/LaunchDaemons
+fetch $BASE/org.gnustep.gdomap.plist
+fetch $BASE/org.freedesktop.dbus-system.plist
+fetch $BASE/io.github.gershwin-desktop.dshelper.plist
+fetch $BASE/io.github.gershwin-desktop.loginwindow.plist
 reboot
 ```
 
