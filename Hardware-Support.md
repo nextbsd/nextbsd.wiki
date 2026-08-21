@@ -37,8 +37,8 @@ The best-supported path today, because it is what CI boot-tests on every change.
 `VirtIOGraphics` is the one that matters on Apple Silicon, since virtio-gpu is
 what UTM gives an arm64 guest.
 
-If you are running NextBSD in a VM — which is how most people meet it — one of
-these is what puts a console on your screen.
+Most people run NextBSD in a VM, and one of these is what puts a console on the
+screen when they do.
 
 ### Physical GPUs
 

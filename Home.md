@@ -6,10 +6,10 @@ Mach IPC, and the network is configured by `ipconfigd` talking to `configd` — 
 on a FreeBSD-derived kernel that reports `NextBSD` for `uname -s`.
 
 Drivers arrive the Darwin way too, as **kernel extensions** matched by the IOKit
-registry: KMS graphics for the virtual GPUs you actually meet in a VM — QEMU's
-Bochs VGA, virtio-gpu on both amd64 and arm64, and VirtualBox — alongside Intel,
-AMD, Radeon and NVIDIA kexts for physical cards, plus Intel wireless and
-Ethernet. See [Hardware Support](Hardware-Support).
+registry: KMS graphics drivers for the GPUs a VM presents — QEMU's Bochs VGA,
+virtio-gpu on both amd64 and arm64, and VirtualBox — alongside Intel, AMD,
+Radeon and NVIDIA kexts for real cards, plus Intel wireless and Ethernet.
+See [Hardware Support](Hardware-Support).
 
 If you have ten minutes and a spare VM, start with **[Getting Started](Getting-Started)**.
 
