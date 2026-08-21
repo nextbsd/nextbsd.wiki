@@ -8,30 +8,32 @@ NextBSD's own (for the OS itself).
 
 ## The NextBSD repository
 
-NextBSD publishes its own base, kernel and userland as packages, which is how you
-move a running system forward without reinstalling.
+**Nothing to set up — it is already configured.** Every published `.img` and
+`.iso` ships with both package repositories enabled, so `pkg` works the moment
+you boot:
 
-Drop a config file matching your architecture into
-`/usr/local/etc/pkg/repos/NextBSD.conf`:
+| File | Repository |
+|---|---|
+| `/usr/local/etc/pkg/repos/NextBSD.conf` | NextBSD's own base, kernel and userland |
+| `/usr/local/etc/pkg/repos/FreeBSD.conf` | FreeBSD's ports repository, for third-party software |
+| `/usr/local/etc/pkg.conf` | Pins the ABI to `FreeBSD:15:<arch>` |
 
-**amd64**
+The NextBSD repository points at the per-architecture continuous release, so it
+tracks whatever CI published most recently.
 
-```
-NextBSD: { url: "https://github.com/nextbsd-redux/nextbsd-pkg/releases/download/continuous-amd64", enabled: yes }
-```
-
-**arm64**
-
-```
-NextBSD: { url: "https://github.com/nextbsd-redux/nextbsd-pkg/releases/download/continuous-arm64", enabled: yes }
-```
-
-Then:
+### Updating the OS
 
 ```sh
 pkg update
+pkg upgrade                       # rolling: picks up each new snapshot
+```
+
+A booted image already has `NextBSD-everything` installed, so `pkg upgrade` is
+the normal way to move a system forward. If you ever need to reinstall the set
+explicitly:
+
+```sh
 pkg install NextBSD-everything    # base + kernel + userland
-pkg upgrade                       # rolling — picks up each new snapshot
 ```
 
 ### What is in it
@@ -44,8 +46,25 @@ pkg upgrade                       # rolling — picks up each new snapshot
 | `NextBSD-userland` | ✓ | ✓ | Darwin Mach runtime and daemons |
 | `NextBSD-everything` | ✓ | ✓ | Meta-package depending on all of the above |
 
-> **Packages are currently unsigned.** Signing is one of the remaining
-> pre-production steps, so `pkg` will not be able to verify authenticity yet.
+> **Packages are currently unsigned** — the shipped config sets
+> `signature_type: none`, so `pkg` cannot verify authenticity. Signing is one of
+> the remaining pre-production steps.
+
+### Recreating the config
+
+You should not need this, but if the file is lost or you are bootstrapping
+NextBSD packages onto a system that did not come from a published image, write
+`/usr/local/etc/pkg/repos/NextBSD.conf` as:
+
+```
+NextBSD: {
+  url: "https://github.com/nextbsd-redux/nextbsd-pkg/releases/download/continuous-amd64",
+  enabled: yes,
+  signature_type: none,
+}
+```
+
+Swap `continuous-amd64` for `continuous-arm64` on AArch64.
 
 ## Everyday package use
 
