@@ -30,6 +30,7 @@ If you have ten minutes and a spare VM, start with **[Getting Started](Getting-S
 | **[Service Management with launchd](Service-Management-with-launchd)** | Starting, stopping and writing services as property lists. |
 | **[Hardware Support](Hardware-Support)** | Graphics and network kexts — what binds and what doesn't. |
 | **[Wireless Networking](Wireless-Networking)** | Scanning, joining and troubleshooting Wi-Fi with `wlan`. |
+| **[Static IP Addresses](Static-IP-Addresses)** | Moving an interface off DHCP — and why it is harder than it should be. |
 | **[Filesystem Layout](Filesystem-Layout)** | The four-domain model, and where things actually live. |
 
 ## Understanding the design

@@ -107,6 +107,11 @@ ipconfig ifcount           # number of interfaces
 publishes results into `configd`'s `SCDynamicStore`, where other daemons read
 them.
 
+Only these two subcommands exist today — Apple's `ipconfig` has around 25,
+including `set`, and they arrive as the MIG interface grows. There is
+consequently no `ipconfig set … MANUAL`; for a static address see
+**[Static IP Addresses](Static-IP-Addresses)**.
+
 ### `dns-sd(1)` — Bonjour / DNS-SD
 
 NextBSD ships Apple's `mDNSResponder` with its full client API.
