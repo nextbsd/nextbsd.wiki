@@ -175,8 +175,11 @@ NextBSD onto a disk — see **[Installing NextBSD](Installing-NextBSD)**.
 
 ### `diskarbitrationd(8)`
 
-Darwin's disk-arbitration daemon, over FreeBSD's `libgeom` and `devctl(4)`. It
-runs from launchd; there is no user-facing CLI for it yet.
+Darwin's disk-arbitration daemon. It enumerates storage through FreeBSD's
+`libgeom`, and learns about disks appearing and disappearing by subscribing to
+the in-kernel IOKit registry over `/dev/ioregistry` — the same notification path
+`ioreg` browses, not `devd`. It runs from launchd; there is no user-facing CLI
+for it yet.
 
 ### `cpdup(1)`
 
