@@ -164,6 +164,21 @@ Every build is stamped with one UTC timestamp shared by the image name,
 `/etc/os-release` and this command, so they always agree. Kernel and userland
 come from different repos and different build times, so their stamps differ.
 
+### `hostname(1)` — the machine's name
+
+```sh
+hostname                        # the current name
+sysctl kern.hostname            # same value, from the kernel
+```
+
+`hostname` reports the name but does not persist a change — at the next boot,
+`hostnamed` re-decides from system preferences, DHCP, reverse DNS and Bonjour, in
+that order. To set a name that sticks, see
+**[Setting the Hostname](Setting-the-Hostname)**.
+
+There is no `scutil` in this port, so the preference is written as a plist by
+hand.
+
 ---
 
 ## Installation and disks

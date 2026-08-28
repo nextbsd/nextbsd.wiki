@@ -28,6 +28,7 @@ If you have ten minutes and a spare VM, start with **[Getting Started](Getting-S
 |---|---|
 | **[Command Reference](Command-Reference)** | The Darwin-derived commands: `launchctl`, `ioreg`, `syslog`, `kextstat`, and friends. |
 | **[Service Management with launchd](Service-Management-with-launchd)** | Starting, stopping and writing services as property lists. |
+| **[Setting the Hostname](Setting-the-Hostname)** | Override the boot-time name `hostnamed` picks. |
 | **[Hardware Support](Hardware-Support)** | Graphics and network kexts, and where Bluetooth stands. |
 | **[Wireless Networking](Wireless-Networking)** | Scanning, joining and troubleshooting Wi-Fi with `wlan`. |
 | **[Filesystem Layout](Filesystem-Layout)** | The four-domain model, and where things actually live. |

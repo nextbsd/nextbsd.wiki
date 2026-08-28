@@ -11,6 +11,7 @@
 
 - [Command Reference](Command-Reference)
 - [Service Management with launchd](Service-Management-with-launchd)
+- [Setting the Hostname](Setting-the-Hostname)
 - [Hardware Support](Hardware-Support)
 - [Wireless Networking](Wireless-Networking)
 - [Filesystem Layout](Filesystem-Layout)
