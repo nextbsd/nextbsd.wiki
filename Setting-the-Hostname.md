@@ -63,6 +63,7 @@ sysctl kern.hostname           # kern.hostname: nextbsd
 ```
 
 The change is persistent — `hostnamed` reads the same file on every boot.
+(With one caveat about the first few seconds of boot; see below.)
 
 ### About that nesting
 
@@ -87,13 +88,20 @@ launchctl unload /System/Library/LaunchDaemons/com.apple.hostnamed.plist
 launchctl load   /System/Library/LaunchDaemons/com.apple.hostnamed.plist
 ```
 
-## Two things to expect
+## Three things to expect
 
 **Your Bonjour name changes with it.** `hostnamed` publishes the new name to
 `mDNSResponder` as well, so the machine immediately stops answering to
 `oldname.local` and starts answering to `nextbsd.local`. If you are working over
 SSH, your next connection is `ssh root@nextbsd` — an in-flight session survives,
 but reconnecting to the old name will not resolve.
+
+**The name is not correct for the first few seconds of a boot.** `hostnamed`
+sets a synthesised name (`virt-10-0` and the like) before it reads your
+preferences file, then corrects itself a few seconds later. The configured name
+is what sticks, but anything sampling the hostname very early in boot — the
+console getty banner included — may show the synthesised one. Tracked as
+[nextbsd-userland#66](https://github.com/nextbsd-redux/nextbsd-userland/issues/66).
 
 **The daemon restart is required, not optional.** `hostnamed` picks up preference
 changes through a commit notification that only fires when a process writes the
