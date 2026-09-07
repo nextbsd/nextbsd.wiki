@@ -21,6 +21,11 @@
 - [How NextBSD Differs](How-NextBSD-Differs)
 - [Project Repositories](Project-Repositories)
 
+### Contributing
+
+- [Contributing](Contributing)
+- [Roadmap board](https://github.com/orgs/nextbsd/projects/1)
+
 ### Elsewhere
 
 - [nextbsd.org](https://nextbsd.org/)

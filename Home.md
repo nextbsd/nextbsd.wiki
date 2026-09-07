@@ -70,6 +70,13 @@ Coming from FreeBSD, three things will surprise you immediately:
 - **[Issues](https://github.com/nextbsd-redux/nextbsd/issues)** — bugs in the OS or its build.
 - **[nextbsd.org](https://nextbsd.org/)** — project overview and component status.
 
+## Contributing
+
+| Page | What it covers |
+|---|---|
+| **[Contributing](Contributing)** | Find a ticket, fork, enable Actions, and get a change through CI. Fork PRs run the full build. |
+| **[Roadmap](https://github.com/orgs/nextbsd/projects/1)** | Twelve epics over every open issue. The **Start here** tab lists work that is ready to pick up. |
+
 > **NextBSD is pre-production.** Continuous builds are published on every merge
 > and are boot-tested in CI, but there is no stable release yet. Run it in a VM
 > before you run it on anything you care about.
