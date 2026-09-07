@@ -56,7 +56,7 @@ NextBSD packages onto a system that did not come from a published image, write
 
 ```
 NextBSD: {
-  url: "https://github.com/nextbsd-redux/nextbsd-pkg/releases/download/continuous-amd64",
+  url: "https://github.com/nextbsd/nextbsd-pkg/releases/download/continuous-amd64",
   enabled: yes,
   signature_type: none,
 }
@@ -91,7 +91,7 @@ write one, including the foreground-flag trap that catches most people.
 
 Continuous builds republish on every merge to `main`, so `pkg upgrade` against
 the NextBSD repository tracks the rolling stream. There is no stable release
-train yet — see the [continuous release](https://github.com/nextbsd-redux/nextbsd/releases/tag/continuous)
+train yet — see the [continuous release](https://github.com/nextbsd/nextbsd/releases/tag/continuous)
 for what is current.
 
 Check what you are running:

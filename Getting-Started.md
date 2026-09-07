@@ -7,7 +7,7 @@ instead — it is a friendlier path than raw QEMU.
 ## 1. Download an image
 
 Grab the latest build from the
-**[continuous release](https://github.com/nextbsd-redux/nextbsd/releases/tag/continuous)**.
+**[continuous release](https://github.com/nextbsd/nextbsd/releases/tag/continuous)**.
 
 Every successful build of `main` publishes four things per architecture:
 

@@ -100,13 +100,13 @@ already use for wireless — see **[Wireless Networking](Wireless-Networking)** 
 what that looks like in practice.
 
 Design and phasing are tracked in
-**[nextbsd#412](https://github.com/nextbsd-redux/nextbsd/issues/412)**. Keyboards
+**[nextbsd#412](https://github.com/nextbsd/nextbsd/issues/412)**. Keyboards
 and mice (HID) come before headsets — Bluetooth audio has no FreeBSD stack to
 inherit, so it is a project of its own.
 
 If you have opinions on BLE versus classic, or hardware you want working, the
 ticket and
-[Discussions](https://github.com/orgs/nextbsd-redux/discussions) are both open.
+[Discussions](https://github.com/orgs/nextbsd/discussions) are both open.
 
 ## How drivers load
 
@@ -208,4 +208,4 @@ Worth knowing before you plan around any of this:
 
 - **[Command Reference](Command-Reference)** — `kextstat`, `kextload`, `ioreg`
 - **[Filesystem Layout](Filesystem-Layout)** — why `/boot/kernel` is empty
-- **[Project Repositories](Project-Repositories)** — [nextbsd-kernel-modules](https://github.com/nextbsd-redux/nextbsd-kernel-modules) builds all of the above
+- **[Project Repositories](Project-Repositories)** — [nextbsd-kernel-extensions](https://github.com/nextbsd/nextbsd-kernel-extensions) builds all of the above

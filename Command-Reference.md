@@ -109,11 +109,11 @@ them.
 
 **Static addressing is on the way.** Interfaces are configured by DHCP today.
 Manual addressing is tracked in
-[nextbsd-userland#58](https://github.com/nextbsd-redux/nextbsd-userland/issues/58),
+[nextbsd-userland#58](https://github.com/nextbsd/nextbsd-userland/issues/58),
 and the Network preference pane that will expose it — along with DNS and search
-domains — in [nextbsd#396](https://github.com/nextbsd-redux/nextbsd/issues/396).
+domains — in [nextbsd#396](https://github.com/nextbsd/nextbsd/issues/396).
 Both are open; follow them for progress, or say hello in
-[Discussions](https://github.com/orgs/nextbsd-redux/discussions) if you need it
+[Discussions](https://github.com/orgs/nextbsd/discussions) if you need it
 sooner.
 
 ### `dns-sd(1)` — Bonjour / DNS-SD

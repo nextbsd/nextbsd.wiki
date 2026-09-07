@@ -79,4 +79,4 @@ cmake --build build -j
 `--demo` presents synthetic disks and simulates the install, and is implied
 automatically on any non-FreeBSD host. `--dry-run` makes the engine print each
 command instead of running it. Source lives in
-[`nextbsd-userland/src/nextbsd-installer`](https://github.com/nextbsd-redux/nextbsd-userland/tree/main/src/nextbsd-installer).
+[`nextbsd-userland/src/nextbsd-installer`](https://github.com/nextbsd/nextbsd-userland/tree/main/src/nextbsd-installer).

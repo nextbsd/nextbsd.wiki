@@ -29,5 +29,5 @@
 ### Elsewhere
 
 - [nextbsd.org](https://nextbsd.org/)
-- [Discussions](https://github.com/orgs/nextbsd-redux/discussions)
-- [Latest builds](https://github.com/nextbsd-redux/nextbsd/releases/tag/continuous)
+- [Discussions](https://github.com/orgs/nextbsd/discussions)
+- [Latest builds](https://github.com/nextbsd/nextbsd/releases/tag/continuous)

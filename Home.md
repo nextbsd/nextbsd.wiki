@@ -66,8 +66,8 @@ Coming from FreeBSD, three things will surprise you immediately:
 
 ## Getting help
 
-- **[Discussions](https://github.com/orgs/nextbsd-redux/discussions)** — questions, ideas, showing off what you built.
-- **[Issues](https://github.com/nextbsd-redux/nextbsd/issues)** — bugs in the OS or its build.
+- **[Discussions](https://github.com/orgs/nextbsd/discussions)** — questions, ideas, showing off what you built.
+- **[Issues](https://github.com/nextbsd/nextbsd/issues)** — bugs in the OS or its build.
 - **[nextbsd.org](https://nextbsd.org/)** — project overview and component status.
 
 ## Contributing

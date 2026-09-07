@@ -101,13 +101,13 @@ sets a synthesised name (`virt-10-0` and the like) before it reads your
 preferences file, then corrects itself a few seconds later. The configured name
 is what sticks, but anything sampling the hostname very early in boot — the
 console getty banner included — may show the synthesised one. Tracked as
-[nextbsd-userland#66](https://github.com/nextbsd-redux/nextbsd-userland/issues/66).
+[nextbsd-userland#66](https://github.com/nextbsd/nextbsd-userland/issues/66).
 
 **The daemon restart is required, not optional.** `hostnamed` picks up preference
 changes through a commit notification that only fires when a process writes the
 file through the preferences API. Editing the file directly does not fire it, so
 the value is read at daemon startup instead. Once
-[`scutil` is ported](https://github.com/nextbsd-redux/nextbsd-userland/issues/64)
+[`scutil` is ported](https://github.com/nextbsd/nextbsd-userland/issues/64)
 this becomes a single live command with no restart.
 
 ## See also

@@ -20,14 +20,14 @@ toolchain → nextbsd-freebsd-compat (base) ─┐
 
 | Repository | Owns |
 |---|---|
-| **[nextbsd](https://github.com/nextbsd-redux/nextbsd)** | Assembles the bootable image and ISO. Start here — its README and `PORTING.md` are the best overview. |
-| **[nextbsd-kernel](https://github.com/nextbsd-redux/nextbsd-kernel)** | The kernel, as patches plus an overlay on FreeBSD. The FreeBSD tree is never forked in place. Kernel config lives in `config/NEXTBSD`. |
-| **[nextbsd-kernel-modules](https://github.com/nextbsd-redux/nextbsd-kernel-modules)** | Driver kexts, KPI-matched to the kernel. |
-| **[nextbsd-userland](https://github.com/nextbsd-redux/nextbsd-userland)** | The Darwin system layer — Mach, launchd, configd, CoreFoundation, IOKit and their daemons. Also the installer. |
-| **[nextbsd-freebsd-compat](https://github.com/nextbsd-redux/nextbsd-freebsd-compat)** | The curated FreeBSD-source base userland, built from a srclist. |
-| **[nextbsd-pkg](https://github.com/nextbsd-redux/nextbsd-pkg)** | Turns the above artifacts into `pkg(8)` packages and publishes a flat repo. |
-| **[nextbsd-overlays](https://github.com/nextbsd-redux/nextbsd-overlays)** | Seed-once system config for images — `/etc`, loader fragments. |
-| **[nextbsd-kernel-toolchain](https://github.com/nextbsd-redux/nextbsd-kernel-toolchain)** | Cross-build toolchain containers. |
+| **[nextbsd](https://github.com/nextbsd/nextbsd)** | Assembles the bootable image and ISO. Start here — its README and `PORTING.md` are the best overview. |
+| **[nextbsd-kernel](https://github.com/nextbsd/nextbsd-kernel)** | The kernel, as patches plus an overlay on FreeBSD. The FreeBSD tree is never forked in place. Kernel config lives in `config/NEXTBSD`. |
+| **[nextbsd-kernel-extensions](https://github.com/nextbsd/nextbsd-kernel-extensions)** | Driver kexts, KPI-matched to the kernel. |
+| **[nextbsd-userland](https://github.com/nextbsd/nextbsd-userland)** | The Darwin system layer — Mach, launchd, configd, CoreFoundation, IOKit and their daemons. Also the installer. |
+| **[nextbsd-freebsd-compat](https://github.com/nextbsd/nextbsd-freebsd-compat)** | The curated FreeBSD-source base userland, built from a srclist. |
+| **[nextbsd-pkg](https://github.com/nextbsd/nextbsd-pkg)** | Turns the above artifacts into `pkg(8)` packages and publishes a flat repo. |
+| **[nextbsd-overlays](https://github.com/nextbsd/nextbsd-overlays)** | Seed-once system config for images — `/etc`, loader fragments. |
+| **[nextbsd-kernel-toolchain](https://github.com/nextbsd/nextbsd-kernel-toolchain)** | Cross-build toolchain containers. |
 
 ## How the build actually runs
 
@@ -69,8 +69,8 @@ which is exactly what `nextbsd-version -k` exists to show.
 
 ## Contributing
 
-- **[Discussions](https://github.com/orgs/nextbsd-redux/discussions)** — design questions, ideas, help
-- **[Issues](https://github.com/nextbsd-redux/nextbsd/issues)** — bugs
+- **[Discussions](https://github.com/orgs/nextbsd/discussions)** — design questions, ideas, help
+- **[Issues](https://github.com/nextbsd/nextbsd/issues)** — bugs
 - Pull requests go to the repository that owns the code — the table above says which.
 
 Kernel and kext changes deserve testing on a real VM before merge, not just green

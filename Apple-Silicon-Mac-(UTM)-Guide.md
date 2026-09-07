@@ -4,7 +4,7 @@ desktop. For QEMU on other platforms, see [Getting Started](Getting-Started).
 
 ## Download the image
 
-Grab the latest ARM64 ISO image from the [continuous release](https://github.com/nextbsd-redux/nextbsd/releases/tag/continuous).
+Grab the latest ARM64 ISO image from the [continuous release](https://github.com/nextbsd/nextbsd/releases/tag/continuous).
 
 ## Create the VM
 

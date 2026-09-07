@@ -69,7 +69,7 @@ enhancements from [ravynOS](https://ravynos.com) — but is built entirely
 differently.
 
 For the long technical account of what was ported and how, see
-[PORTING.md](https://github.com/nextbsd-redux/nextbsd/blob/main/PORTING.md) in
+[PORTING.md](https://github.com/nextbsd/nextbsd/blob/main/PORTING.md) in
 the main repository.
 
 ## See also
