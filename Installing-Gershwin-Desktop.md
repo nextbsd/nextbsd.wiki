@@ -1,8 +1,8 @@
-### Using the LiveCD from Gershwin Desktop recommended
-
-There are LiveCD's with Gershwin Desktop preinstalled for AMD64, ARM64 ISO's image will come in the future.
+### Using the Live ISO's from Gershwin Desktop recommended
 
 https://github.com/gershwin-desktop/gershwin-desktop/tags
+
+ARM64 ISO's image will come in the future.
 
 After logging in as admin, with no password, you can navigate to /System/Applications/Utiltiies to use the Installation Assistant to install.
 
