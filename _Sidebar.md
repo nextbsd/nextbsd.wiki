@@ -8,6 +8,7 @@ www.nextbsd.org
 - [Apple Silicon Mac (UTM)](<Apple-Silicon-Mac-(UTM)-Guide>)
 - [Installing NextBSD](Installing-NextBSD)
 - [Installing Packages](Installing-Packages)
+- [Installing Gershwin Desktop](Installing-Gershwin-Desktop)
 
 ### Using it
 
