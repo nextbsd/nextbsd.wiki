@@ -2,7 +2,9 @@
 
 https://github.com/gershwin-desktop/gershwin-desktop/tags
 
-ARM64 ISO's image will come in the future.  The nextbsd-rc images are kept more stable, nextbsd-dev is a more current work in progress development branch of what is coming next before it is pushed to stable.
+ARM64 ISO's image will come in the future.  
+
+The nextbsd-rc images are kept more stable, nextbsd-dev is built from more current work in progress development branches of what is coming next before it is pushed to stable.
 
 After logging in as admin, with no password, you can navigate to /System/Applications/Utiltiies to use the Installation Assistant to install.
 
