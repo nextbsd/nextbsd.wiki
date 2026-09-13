@@ -34,3 +34,24 @@ fetch $BASE/io.github.gershwin-desktop.dshelper.plist
 fetch $BASE/io.github.gershwin-desktop.loginwindow.plist
 reboot
 ```
+
+To use the more cutting edge development branches which may have more issues:
+
+```
+pkg update
+pkg install -y xlibre git
+git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Developer
+/Developer/Library/Scripts/bootstrap.sh
+BRANCH=dev /Developer/Library/Scripts/checkout.sh
+cd /Developer && make install
+. /System/Library/Makefiles/GNUstep.sh
+dscli init
+cd /System/Library/LaunchDaemons/
+REPO=https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main
+BASE=$REPO/targets/nextbsd/overlays/System/Library/LaunchDaemons
+fetch $BASE/org.gnustep.gdomap.plist
+fetch $BASE/org.freedesktop.dbus-system.plist
+fetch $BASE/io.github.gershwin-desktop.dshelper.plist
+fetch $BASE/io.github.gershwin-desktop.loginwindow.plist
+reboot
+```
