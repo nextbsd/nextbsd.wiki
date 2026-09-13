@@ -8,6 +8,12 @@ After logging in as admin, with no password, you can navigate to /System/Applica
 
 ### Manual installation
 
+Install NextBSD to disk first using:
+
+```
+netbsd-installer
+```
+
 The following can be used to install Gershwin Desktop on the continuous image without a desktop manually:
 
 ```
