@@ -11,7 +11,7 @@ upgrade may replace it.
 
 ## Not quite Apple's convention
 
-On macOS, the bare `/Library` *is* the Local domain. NextBSD does not do that.
+On Darwin, the bare `/Library` *is* the Local domain. NextBSD does not do that.
 Every domain has an explicit root, so where Apple would use `/Library`, NextBSD
 uses **`/Local/Library`**.
 

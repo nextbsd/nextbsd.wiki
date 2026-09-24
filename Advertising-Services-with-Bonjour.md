@@ -89,7 +89,7 @@ PLIST
 ```
 
 Both are port 22 and both are `_tcp`, because SFTP is a subsystem of the same
-`sshd`. Two service types, one daemon — that is exactly how macOS advertises
+`sshd`. Two service types, one daemon — which is exactly how Darwin advertises
 Remote Login.
 
 That is the whole procedure. The daemon notices the new files within a second
@@ -186,7 +186,7 @@ start the service, does not check that anything is listening on the port, and
 will keep advertising a service whose daemon has died. Keep the file and the
 service in step yourself, and remove the file when you disable the service.
 
-This also differs from macOS, where the advertisement is a property of the
+This also differs from Darwin, where the advertisement is a property of the
 launchd job — Apple's `ssh.plist` carries
 `Sockets` → `Listeners` → `Bonjour` = `["ssh", "sftp-ssh"]`, so the
 announcement appears and disappears with Remote Login. NextBSD's `launchd`

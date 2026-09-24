@@ -72,7 +72,7 @@ the hostname lives at the path `/System/System`, which on disk is a `System`
 dictionary inside a `System` dictionary. `ComputerNameEncoding` is `0`, the value
 of `kCFStringEncodingUTF8`.
 
-This is the same on-disk layout macOS uses, so a `preferences.plist` written by
+This is the same on-disk layout Darwin uses, so a `preferences.plist` written by
 `scutil` on a Mac has exactly this shape — only the directory differs
 (`/Library/…` there, `/Local/Library/…` here, per
 **[Filesystem Layout](Filesystem-Layout)**).
