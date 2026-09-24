@@ -128,6 +128,115 @@ To give root a password, which is the equivalent of Darwin's `dsenableroot`:
 sudo passwd root
 ```
 
+## The commands
+
+> **In review, not yet on an image.** The five commands below arrive together
+> in [nextbsd-userland#291](https://github.com/nextbsd/nextbsd-userland/pull/291).
+> Until that merges, the versions on your machine are the ones from base and
+> they write `master.passwd`, as described above. They have to land together:
+> a tool that creates a directory account is not much use while the tool that
+> changes its password still refuses to touch one.
+
+Each of these keeps the name and the shape you know. What changes is where the
+record goes, and a few places where this system cannot honestly do what the
+familiar tool does. Those are listed rather than left to be discovered.
+
+### `adduser(8)`
+
+Six questions: username, full name, shell, whether the account administers the
+machine, and the password twice. Then a summary and a confirmation.
+
+```sh
+adduser                       # ask everything
+adduser --admin -c "Joe" joe  # ask only for the password
+adduser -w none -c "Kiosk" kiosk
+```
+
+Giving a name on the command line turns off the questions, so it can be
+scripted. The password is the exception and is never defaulted silently.
+
+**Different here:** no prompts for the home directory, login class or
+password ageing, because the records have no such fields. A batch file has six
+colon-separated fields rather than ten, for the same reason, and carries a
+`#format: nextbsd-1` line so a later format can be told apart.
+
+### `passwd(1)`
+
+```sh
+passwd              # your own
+passwd joe          # someone else's, root only
+passwd -l joe       # lock, keeping the password underneath
+passwd -u joe       # unlock, restoring it
+passwd -d joe       # no password at all
+```
+
+An account is edited wherever it already lives, so `passwd root` reaches
+`master.passwd` and `passwd joe` reaches the property lists, with nothing to
+choose.
+
+**Different here:** `-d`, `-l` and `-u` work only on directory accounts.
+`master.passwd` has its own conventions for a disabled account and
+`vipw(8)` is the tool for those.
+
+### `chpass(1)`, `chfn(1)`, `chsh(1)`
+
+```sh
+chsh -s /bin/sh          # your shell
+chfn -f "Joe Maloney"    # your full name
+chpass                   # print your record
+```
+
+**Different here, and worth knowing:** the three names are not
+interchangeable. On other BSDs they are one command and any of them will edit
+anything. Here `chfn` only changes the name and `chsh` only the shell. A
+command called `chsh` that can quietly rewrite your full name is a trap.
+
+There is also no editor session, since there are only two editable fields, and
+a user changing their own record is asked for their password first. That last
+one is an addition: the record is owned by root and the tool is setuid, so file
+ownership proves nothing about who is at the keyboard.
+
+`ypchpass`, `ypchfn` and `ypchsh` exist only to say that NIS is not supported.
+
+### `rmuser(8)`
+
+```sh
+rmuser joe               # asks, and defaults to yes
+rmuser --keep-home joe   # leave the files
+rmuser -y joe kate       # ask nothing
+```
+
+Removes the record, every group membership, the crontab, queued `at` jobs, the
+processes and, unless told otherwise, the home.
+
+**Different here:** the home question defaults to yes. Removing the last member
+of the `admin` group is refused without `-y`, because root has no password and
+that would leave single-user mode as the only way back in. The mail spool and
+System V IPC objects are not cleaned up: there is no mail transport, and IPC
+removal is unverified against this kernel.
+
+### `pw(8)`
+
+```sh
+pw useradd joe                    # a regular account
+pw usershow joe
+pw groupmod staff -m joe
+```
+
+`pw` decides which store to use and you do not have to. An existing account is
+edited where it lives. A new one is a system account if its id is 999 or below,
+if its name begins with an underscore, or if it has no login shell and nowhere
+to live. Everything else is a directory account.
+
+System accounts are handed to the copy of `pw` the base ships, at
+`/usr/libexec/bsd/pw`, with the command line untouched. That is deliberate: a
+package creating a daemon user is then served by exactly the program that has
+always served it.
+
+**Different here:** `-L`, `-d` and `-l` are refused for a directory account,
+naming the field that does not exist rather than ignoring the flag. All three
+still work for a system account.
+
 ## What is changing
 
 NextBSD is replacing the account tools with its own, at the same paths, so that
