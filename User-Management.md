@@ -198,6 +198,12 @@ ownership proves nothing about who is at the keyboard.
 
 `ypchpass`, `ypchfn` and `ypchsh` exist only to say that NIS is not supported.
 
+A system account is a different matter. It lives in `/etc/master.passwd` and has
+the fields the property lists do not model — login class, password ageing, an
+expiry date — so it gets FreeBSD's `chpass`, vendored into this one, with the
+full `$EDITOR` session it has always had. You do not have to say which kind of
+account it is: it is looked up, and wherever it lives decides.
+
 ### `rmuser(8)`
 
 ```sh
@@ -235,10 +241,11 @@ edited where it lives. A new one is a system account if its id is 999 or below,
 if its name begins with an underscore, or if it has no login shell and nowhere
 to live. Everything else is a directory account.
 
-System accounts are handed to the copy of `pw` the base ships, at
-`/usr/libexec/bsd/pw`, with the command line untouched. That is deliberate: a
-package creating a daemon user is then served by exactly the program that has
-always served it.
+System accounts are handed to FreeBSD's own `pw`, with the command line
+untouched. That `pw` is vendored into this one rather than run as a second
+binary, so there is a single command at a single path. A package creating a
+daemon user is served by exactly the code that has always served it, and
+`/etc/pw.conf` is read as it always was.
 
 **Different here:** `-L`, `-d` and `-l` are refused for a directory account,
 naming the field that does not exist rather than ignoring the flag. All three
