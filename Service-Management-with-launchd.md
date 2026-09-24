@@ -134,5 +134,6 @@ stays in the foreground.
 ## See also
 
 - **[Command Reference](Command-Reference)** — `launchctl` and the logging tools
+- **[Advertising Services with Bonjour](Advertising-Services-with-Bonjour)** — announcing a service you have just enabled
 - **[Filesystem Layout](Filesystem-Layout)** — System vs Local domains
 - `launchd(8)`, `launchd.plist(5)`, `launchctl(1)`

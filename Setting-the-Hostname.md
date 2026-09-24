@@ -114,5 +114,6 @@ this becomes a single live command with no restart.
 
 - **[Filesystem Layout](Filesystem-Layout)** — why this is `/Local/Library`, not `/Library`
 - **[Service Management with launchd](Service-Management-with-launchd)** — `launchctl load` / `unload`
+- **[Advertising Services with Bonjour](Advertising-Services-with-Bonjour)** — advertising services under that `.local` name
 - **[Command Reference](Command-Reference)** — the rest of the Darwin-derived tools
 - `hostname(1)`, `configd(8)`, `mDNSResponder(8)`

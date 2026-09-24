@@ -125,6 +125,9 @@ dns-sd -B _ssh._tcp           # browse for SSH services on the network
 dns-sd -R "My Box" _http._tcp . 8080   # register a service
 ```
 
+To advertise a service permanently, without keeping `dns-sd -R` running, see
+**[Advertising Services with Bonjour](Advertising-Services-with-Bonjour)**.
+
 Related: `mDNSResponder(8)`, `dnsextd(8)`, `nss_mdns.conf(5)`.
 
 ### `wlan(8)` — wireless
