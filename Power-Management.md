@@ -61,7 +61,7 @@ side are built underneath.
 
 ## Thanks
 
-`caffeinate` and the `IOPMAssertion` API were ported by
+`caffeinate` and the `IOPMAssertion` stubs were ported by
 [@isaim0011](https://github.com/isaim0011) in
 [nextbsd-userland#245](https://github.com/nextbsd/nextbsd-userland/pull/245),
 the first contribution to NextBSD's power management. Thank you.
