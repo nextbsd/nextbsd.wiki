@@ -79,12 +79,42 @@ it is the only account in the directory, it is named `admin`, and it still has
 no password. Set a password on it, or add a second account, and the automatic
 login stops. Nothing needs to be turned off.
 
-**Set a password on it.** That is the first thing to do on a machine anyone else
-can reach:
+**Setting a password on it needs a hand edit today.** This is the sharpest
+consequence of the writing side being unfinished, so it is worth stating
+carefully.
+
+`passwd` from base refuses any account it did not get from `/etc/master.passwd`
+or NIS. It checks the source the account was resolved from and errors out:
+
+```
+Sorry, `passwd' can only change passwords for local or NIS users.
+```
+
+`admin` comes from the directory, so that is exactly what happens. Until
+NextBSD's own `passwd` lands there is no shipped command that will set its
+password, and `pw` is not a substitute: it would write a second, separate
+`admin` into `master.passwd`, which the directory entry would then shadow.
+
+So do it by editing the record. Generate a hash, then replace the
+`noPassword` key with a `passwordHash` one:
 
 ```sh
-passwd
+openssl passwd -6                 # prompts, prints a $6$... hash
+vi /Local/Library/DirectoryServices/Users.plist
 ```
+
+The record becomes:
+
+```xml
+    <key>passwordHash</key>
+    <string>$6$...</string>
+```
+
+with the `<key>noPassword</key><true/>` pair removed. Nothing needs restarting;
+the next lookup reads the file.
+
+That also stops the automatic console login, because the rule requires the sole
+account to still have no password.
 
 ### Root
 
@@ -104,6 +134,11 @@ NextBSD is replacing the account tools with its own, at the same paths, so that
 `adduser` and `passwd` write the directory for a regular user and
 `master.passwd` for root and system accounts, choosing by uid. The commands keep
 their names and their flags; what changes is where the record goes.
+
+They have to arrive together rather than one at a time, for the reason above:
+a tool that creates a directory account is not much use while the tool that
+changes its password still refuses to touch one. `passwd` in particular cannot
+simply be wrapped, which is why it is being replaced rather than adapted.
 
 Tracked as
 **[EPIC: E18](https://github.com/nextbsd/nextbsd/issues/495)**. As each command
