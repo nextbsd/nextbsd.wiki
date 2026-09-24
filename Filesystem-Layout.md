@@ -61,3 +61,6 @@ on FreeBSD.
 
 - **[Service Management with launchd](Service-Management-with-launchd)** — the two LaunchDaemons directories in practice
 - **[Installing Packages](Installing-Packages)** — where `pkg` puts things
+
+See **[User Management](User-Management)** for what lives in
+`/Local/Library/DirectoryServices` and how accounts are created.

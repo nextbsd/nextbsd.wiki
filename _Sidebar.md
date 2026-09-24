@@ -14,6 +14,7 @@ www.nextbsd.org
 
 - [Command Reference](Command-Reference)
 - [Service Management with launchd](Service-Management-with-launchd)
+- [User Management](User-Management)
 - [Setting the Hostname](Setting-the-Hostname)
 - [Advertising Services with Bonjour](Advertising-Services-with-Bonjour)
 - [Hardware Support](Hardware-Support)
