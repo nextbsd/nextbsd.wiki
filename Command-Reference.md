@@ -116,6 +116,15 @@ Both are open; follow them for progress, or say hello in
 [Discussions](https://github.com/orgs/nextbsd/discussions) if you need it
 sooner.
 
+### `caffeinate(8)` — keep the machine awake
+
+Darwin's flags, unchanged. The assertions are not enforced yet, so see
+**[Power Management](Power-Management)** before relying on it.
+
+```sh
+caffeinate -i make -j8         # no idle sleep while the build runs
+```
+
 ### `dns-sd(1)` — Bonjour / DNS-SD
 
 NextBSD ships Apple's `mDNSResponder` with its full client API.

@@ -18,6 +18,7 @@ www.nextbsd.org
 - [Advertising Services with Bonjour](Advertising-Services-with-Bonjour)
 - [Hardware Support](Hardware-Support)
 - [Wireless Networking](Wireless-Networking)
+- [Power Management](Power-Management)
 - [Filesystem Layout](Filesystem-Layout)
 
 ### Understanding it
