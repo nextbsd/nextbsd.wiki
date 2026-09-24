@@ -209,6 +209,13 @@ rmuser -y joe kate       # ask nothing
 Removes the record, every group membership, the crontab, queued `at` jobs, the
 processes and, unless told otherwise, the home.
 
+`adduser` gives each account a group of its own — same name, same gid, no other
+members — and `rmuser` removes that group with the account. All three have to
+hold: a group that only shares the name, or that still has members, belongs to
+somebody and is left alone. Without this every removed account would leave an
+orphan group behind, and the next account given that gid would inherit a group
+named after somebody else.
+
 **Different here:** the home question defaults to yes. Removing the last member
 of the `admin` group is refused without `-y`, because root has no password and
 that would leave single-user mode as the only way back in. The mail spool and
