@@ -234,38 +234,6 @@ daemon user is served by exactly the code that has always served it, and
 naming the field that does not exist rather than ignoring the flag. All three
 still work for a system account.
 
-## On a joined machine
-
-A machine bound to a directory server reads its accounts from the server's copy
-of the property lists under `/Network`, and those records are the server's to
-change. So `adduser`, `rmuser`, `passwd`, `chpass` and `pw` all refuse there,
-before touching anything, and exit 2:
-
-```
-passwd: this machine is joined to ds.example.net; change the password there
-```
-
-Each names the server, read from
-`/Local/Library/DirectoryServices/Binding.plist`, and says what to do instead:
-
-| Command | Says |
-|---|---|
-| `adduser` | create the account on the server |
-| `rmuser` | remove the account on the server |
-| `passwd` | change the password there |
-| `chpass`, `chfn`, `chsh` | change the record there |
-| `pw` | change the account there |
-
-Two things are exempt. `pw usershow` and `pw groupshow` still answer, because
-reading is fine on a client and reporting what the server says is useful. And
-the server itself is never refused: it is recognised by
-`/Local/Library/DirectoryServices/Domain.plist`, which is asked about first, so
-a server that happens to have `/Network` mounted does not mistake its own
-export for another machine's. Joined means
-`/Network/Library/DirectoryServices/Domain.plist` is present. A machine that
-was never joined, or whose mount is not up yet at boot, is standalone, and the
-tools behave exactly as they always did.
-
 ## See also
 
 - **[Filesystem Layout](Filesystem-Layout)** — why accounts live under `/Local/Library`
