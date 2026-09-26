@@ -269,5 +269,6 @@ tools behave exactly as they always did.
 ## See also
 
 - **[Filesystem Layout](Filesystem-Layout)** — why accounts live under `/Local/Library`
+- **[Directory Services](Directory-Services)** — sharing these accounts with other machines, and why the tools refuse on a bound client
 - **[Advertising Services with Bonjour](Advertising-Services-with-Bonjour)** — the mechanism a directory server uses to announce itself
 - `createhomedir(8)`, `nsswitch.conf(5)`, `pw(8)`, `vipw(8)`
