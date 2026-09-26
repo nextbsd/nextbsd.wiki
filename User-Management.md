@@ -261,7 +261,7 @@ reading is fine on a client and reporting what the server says is useful. And
 the server itself is never refused: it is recognised by
 `/Local/Library/DirectoryServices/Domain.plist`, which is asked about first, so
 a server that happens to have `/Network` mounted does not mistake its own
-export for somebody else's domain. Joined means
+export for another machine's. Joined means
 `/Network/Library/DirectoryServices/Domain.plist` is present. A machine that
 was never joined, or whose mount is not up yet at boot, is standalone, and the
 tools behave exactly as they always did.
