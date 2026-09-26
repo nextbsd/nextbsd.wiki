@@ -2,9 +2,9 @@ NextBSD keeps regular user accounts in **DirectoryServices property lists**, not
 in `/etc/master.passwd`. System accounts stay in `master.passwd`, as they do on
 any BSD.
 
-That split is finished on the lookup side and still in progress on the writing
-side, so this page says plainly what is true today and what is coming. It will
-grow a section per command as each one lands.
+Every account tool is NextBSD's own and writes whichever store the account
+belongs in. This page says where a record goes, and, for each command, where
+its behaviour differs from the BSD you may know.
 
 ## Where an account lives
 
@@ -38,35 +38,46 @@ tools do not offer to.
 | 5000 | the `admin` group, and the administrator account seeded with the image |
 | 5001 and up | regular users and their private groups |
 
-## What ships today
+## Which tool writes where
 
-Every familiar command is present and works. **The ones from base still write
-`master.passwd`**, so an account you create with them today is a system-store
-account, not a directory one. It resolves and logs in normally; it simply is not
-in the plists.
+Every familiar command is present, at its usual path, and each one knows
+which store it is working on. You do not pick.
 
-| Command | State today |
+| Command | Writes |
 |---|---|
-| `adduser`, `rmuser` | from base; write `master.passwd` |
-| `passwd`, `chpass`, `chfn`, `chsh` | from base; write `master.passwd` |
-| `pw` | from base; writes `master.passwd` |
+| `adduser`, `rmuser` | the property lists; a system account is refused and sent to `pw` |
+| `passwd`, `chpass`, `chfn`, `chsh` | whichever store the account is already in |
+| `pw` | either, chosen by the account's shape; the `master.passwd` side is FreeBSD's own `pw`, vendored in |
 | `vipw` | from base, and stays: it is the right tool for `master.passwd` |
-| `createhomedir` | **NextBSD's own**, builds a home from the user template |
+| `createhomedir` | nothing in either store; it creates the home directory |
 
 ### `createhomedir(8)`
 
-The one account tool that is already NextBSD's. It builds or repairs a home from
-`/System/Library/User Template`, which is where the folder set and the shell dot
-files come from, and it never overwrites a file that already exists.
+Creates a home directory, mode 0755 and owned by the user, **and nothing inside
+it**. `adduser` runs it once the record is written, and `/etc/pam.d/login` and
+`sshd` run it at login for an account that has no home, so by hand it is for
+the cases those miss: a plist restored or copied from another machine, or an
+account written by something other than `adduser`, such as Gershwin's `dscli`.
+An existing home is left alone.
 
 ```sh
 createhomedir -u joe        # one user
-createhomedir -a           # every user who has no home yet
-createhomedir -c -u joe     # check, without creating anything
+createhomedir -a -v         # every user who has no home yet, naming each
+createhomedir -n -u joe     # dry run: say what would be created, create nothing
 ```
 
-It only touches homes under `/Local/Users` and `/Network/Users`, so it cannot
-disturb `/root` or a system account.
+Only homes under `/Local/Users` and `/Network/Users` are considered: `-c`
+limits it to the first, `-s` to the second, and `-b`, the default, means both.
+On a directory server only `/Local/Users` is used and `-s` is refused, since
+`/Network` there could only be the machine's own export seen back through a
+mount. A uid of 999 or below is skipped whatever its home field says, so
+`/root`, `/var/empty` and `/nonexistent` stay as they are.
+
+It used to copy `/System/Library/User Template` into the new home, nine
+folders and a `.zshrc`. That tree is gone. Gershwin's Workspace creates the
+standard folders at startup, so a second set shipped here only produced two of
+some and none of others, and `/etc/zprofile` and the global zshrc mean an
+account needs no dot files of its own.
 
 ### The administrator account
 
@@ -79,42 +90,17 @@ it is the only account in the directory, it is named `admin`, and it still has
 no password. Set a password on it, or add a second account, and the automatic
 login stops. Nothing needs to be turned off.
 
-**Setting a password on it needs a hand edit today.** This is the sharpest
-consequence of the writing side being unfinished, so it is worth stating
-carefully.
-
-`passwd` from base refuses any account it did not get from `/etc/master.passwd`
-or NIS. It checks the source the account was resolved from and errors out:
-
-```
-Sorry, `passwd' can only change passwords for local or NIS users.
-```
-
-`admin` comes from the directory, so that is exactly what happens. Until
-NextBSD's own `passwd` lands there is no shipped command that will set its
-password, and `pw` is not a substitute: it would write a second, separate
-`admin` into `master.passwd`, which the directory entry would then shadow.
-
-So do it by editing the record. Generate a hash, then replace the
-`noPassword` key with a `passwordHash` one:
+**Setting a password on it** is `passwd`, as `admin` itself or as root:
 
 ```sh
-openssl passwd -6                 # prompts, prints a $6$... hash
-vi /Local/Library/DirectoryServices/Users.plist
+passwd                # as admin: nothing is asked first, there is no old password
+sudo passwd admin     # the same, from root
 ```
 
-The record becomes:
-
-```xml
-    <key>passwordHash</key>
-    <string>$6$...</string>
-```
-
-with the `<key>noPassword</key><true/>` pair removed. Nothing needs restarting;
-the next lookup reads the file.
-
-That also stops the automatic console login, because the rule requires the sole
-account to still have no password.
+`passwd` edits an account where it lives, so this writes `Users.plist` and
+nothing needs restarting; the next lookup reads the file. It also stops the
+automatic console login, because the rule requires the sole account to still
+have no password.
 
 ### Root
 
@@ -129,13 +115,6 @@ sudo passwd root
 ```
 
 ## The commands
-
-> **In review, not yet on an image.** The five commands below arrive together
-> in [nextbsd-userland#291](https://github.com/nextbsd/nextbsd-userland/pull/291).
-> Until that merges, the versions on your machine are the ones from base and
-> they write `master.passwd`, as described above. They have to land together:
-> a tool that creates a directory account is not much use while the tool that
-> changes its password still refuses to touch one.
 
 Each of these keeps the name and the shape you know. What changes is where the
 record goes, and a few places where this system cannot honestly do what the
@@ -154,6 +133,10 @@ adduser -w none -c "Kiosk" kiosk
 
 Giving a name on the command line turns off the questions, so it can be
 scripted. The password is the exception and is never defaulted silently.
+
+The account gets a private group of its own, same name and same gid, unless
+`-g` names an existing one, and its home is created by `createhomedir` once
+the record is written; `-D` skips that.
 
 **Different here:** no prompts for the home directory, login class or
 password ageing, because the records have no such fields. A batch file has six
@@ -251,32 +234,37 @@ daemon user is served by exactly the code that has always served it, and
 naming the field that does not exist rather than ignoring the flag. All three
 still work for a system account.
 
-## What is changing
+## On a joined machine
 
-NextBSD is replacing the account tools with its own, at the same paths, so that
-`adduser` and `passwd` write the directory for a regular user and
-`master.passwd` for root and system accounts, choosing by uid. The commands keep
-their names and their flags; what changes is where the record goes.
+A machine bound to a directory server reads its accounts from the server's copy
+of the property lists under `/Network`, and those records are the server's to
+change. So `adduser`, `rmuser`, `passwd`, `chpass` and `pw` all refuse there,
+before touching anything, and exit 2:
 
-They have to arrive together rather than one at a time, for the reason above:
-a tool that creates a directory account is not much use while the tool that
-changes its password still refuses to touch one. `passwd` in particular cannot
-simply be wrapped, which is why it is being replaced rather than adapted.
+```
+passwd: this machine is joined to ds.example.net; change the password there
+```
 
-Tracked as
-**[EPIC: E18](https://github.com/nextbsd/nextbsd/issues/495)**. As each command
-lands, it gets a section here with its usage and, where its behaviour differs
-from the BSD you may know, the difference stated plainly rather than left for
-you to discover.
+Each names the server, read from
+`/Local/Library/DirectoryServices/Binding.plist`, and says what to do instead:
 
-Two divergences already decided, so you can plan around them:
+| Command | Says |
+|---|---|
+| `adduser` | create the account on the server |
+| `rmuser` | remove the account on the server |
+| `passwd` | change the password there |
+| `chpass`, `chfn`, `chsh` | change the record there |
+| `pw` | change the account there |
 
-- **`chfn` and `chsh` edit only their own field.** On FreeBSD the two names are
-  synonyms for `chpass` and either can edit anything. Here `chfn` takes only the
-  real name and `chsh` only the shell.
-- **A batch file for `adduser` has six fields, not ten.** The four dropped name
-  things a property list cannot hold, and keeping them as empty columns would
-  imply they might work.
+Two things are exempt. `pw usershow` and `pw groupshow` still answer, because
+reading is fine on a client and reporting what the server says is useful. And
+the server itself is never refused: it is recognised by
+`/Local/Library/DirectoryServices/Domain.plist`, which is asked about first, so
+a server that happens to have `/Network` mounted does not mistake its own
+export for somebody else's domain. Joined means
+`/Network/Library/DirectoryServices/Domain.plist` is present. A machine that
+was never joined, or whose mount is not up yet at boot, is standalone, and the
+tools behave exactly as they always did.
 
 ## See also
 
