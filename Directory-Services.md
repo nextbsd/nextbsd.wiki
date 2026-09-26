@@ -295,21 +295,8 @@ On a client or a server, `adduser`, `rmuser`, `pw`, `passwd`,
 about them. The files they write simply happen to be exported, and a client
 sees the change on its next lookup.
 
-**On a bound client they refuse.** Each of them checks the role before doing
-anything and exits 2 with a message naming the server:
-
-```
-adduser: this machine is joined to server.local; create the account on the server
-rmuser: this machine is joined to server.local; remove the account on the server
-pw: this machine is joined to server.local; change the account there
-passwd: this machine is joined to server.local; change the password there
-chpass: this machine is joined to server.local; change the record there
-```
-
-`pw usershow` and `pw groupshow` are exempt, since reading is fine on a client
-and reporting what the server says is useful. Root and the system accounts
-live in `/etc/master.passwd` and are untouched by all of this, on every
-machine in every role.
+Root and the system accounts live in `/etc/master.passwd` and are untouched by
+all of this, on every machine in every role.
 
 While bound, a client's own property lists in `/Local` are shadowed entirely.
 Every regular account it resolves is the server's. Those local records are
