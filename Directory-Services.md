@@ -321,33 +321,6 @@ format, and promotes and demotes with the same `Domain.plist` marker. An
 account created with either toolset is read by both, and a machine promoted
 by either is a server to both.
 
-## Known gaps
-
-These are real, and worth knowing before you deploy.
-
-**A bound client cannot change any password.** The account tools refuse, as
-above, and there is no way around them: the exports squash root and the
-property lists are root's files, so from a client they are read-only. Change
-passwords on the server.
-
-**A client whose server is unreachable may have no local account to log in
-with.** While bound, every regular account comes from the server and the
-client's own accounts are shadowed. Root ships without a password. If the
-server disappears while the mount is up, there may be nobody left to log in as
-on the client. The `/Local` fallback only helps once `/Network` is genuinely
-gone.
-
-**Any machine can advertise `_nextbsd-ds._tcp`, and there is no authentication
-of the server.** `dsjoin` binds to whatever answers the name you give it and
-takes its property lists as the truth: uids, group memberships, `admin`
-membership and password hashes. The NFS mount is plain NFSv3 and does not
-verify the server either. Use this on a network you trust.
-
-**`dsdemote` does not notify bound clients.** There is no notification
-protocol. A client of a demoted server stays bound, fails to mount at its next
-boot, and reads as standalone in the meantime. Run `dsleave` on each client;
-it works whether or not the server can still be reached.
-
 ## See also
 
 - **[User Management](User-Management)** — the account tools and the property lists they write
