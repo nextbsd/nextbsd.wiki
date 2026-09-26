@@ -289,7 +289,7 @@ left, the server only stopped sharing them.
 
 ## Managing accounts
 
-On a standalone machine and on a server, `adduser`, `rmuser`, `pw`, `passwd`,
+On a client or a server, `adduser`, `rmuser`, `pw`, `passwd`,
 `chpass`, `chfn` and `chsh` write the property lists exactly as
 **[User Management](User-Management)** describes. Promotion changes nothing
 about them. The files they write simply happen to be exported, and a client
