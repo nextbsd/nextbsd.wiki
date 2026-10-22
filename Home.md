@@ -9,6 +9,10 @@ virtio-gpu on both amd64 and arm64, and VirtualBox — alongside Intel, AMD,
 Radeon and NVIDIA kexts for real cards, plus Intel wireless and Ethernet.
 See [Hardware Support](Hardware-Support).
 
+![The NextBSD console after booting the live image: the getty line, the Welcome to NextBSD! banner, a "Running from live media" note with four first steps, and the admin prompt](https://raw.githubusercontent.com/wiki/nextbsd/nextbsd/images/console-live-iso.png)
+
+*What the console shows after booting the live image.*
+
 If you have ten minutes and a spare VM, start with **[Getting Started](Getting-Started)**.
 
 ---
