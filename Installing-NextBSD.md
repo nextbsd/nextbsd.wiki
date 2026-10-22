@@ -6,7 +6,8 @@ walks through this in a VM with screenshots.
 
 ## Before you start
 
-- Boot from the `.img` or `.iso` and log in as `root` (no password).
+- Boot from the `.img` or `.iso`. The console logs you in automatically as
+  `admin`, which can use `sudo` without a password.
 - Know which disk you are installing to. In a VM this is usually `vtbd0`; on
   real hardware, `ada0` (SATA) or `nvd0` (NVMe).
 - **The target disk is erased.** Nothing on it survives.
@@ -14,7 +15,7 @@ walks through this in a VM with screenshots.
 ## Running the installer
 
 ```sh
-nextbsd-installer
+sudo nextbsd-installer
 ```
 
 It is keyboard-driven — arrow keys to move, Enter to confirm — and steps through
@@ -50,12 +51,14 @@ binary itself.
 
 ## After installing
 
-Log in as `root` at the console, or over SSH if you set a password and your
-network reaches the box:
+The console logs you in automatically as `admin`, as on the live image. Over
+SSH, if your network reaches the box:
 
 ```sh
-ssh root@<hostname>
+ssh admin@<hostname>
 ```
+
+Use `sudo` from there for anything that needs root.
 
 Substitute the hostname you set during install. If you have forgotten it, run
 `hostname` at the console.

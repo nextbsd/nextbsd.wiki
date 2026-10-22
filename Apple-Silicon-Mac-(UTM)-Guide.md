@@ -38,10 +38,10 @@ Grab the latest ARM64 ISO image from the [continuous release](https://github.com
 
 ## Installing NextBSD
 
-* Login as root (no password) after booting the VM and type the following
+* Boot the VM. The console logs you in automatically as `admin`. Type the following
 
 ```sh
-nextbsd-installer
+sudo nextbsd-installer
 ```
 
 * Click enter on the first screen and select the disk normally `vtbd0` and press enter
@@ -52,17 +52,18 @@ nextbsd-installer
 
 ### Optionally installing Gershwin Desktop
 
-After installation login as root locally via the UTM VM console or use this command to ssh remotely from your Mac
+After installation the UTM VM console logs you in automatically as `admin`, or use this command to ssh remotely from your Mac
 
 ```sh
-ssh root@virt-10-0
+ssh admin@virt-10-0
 ```
 
-In the case of multiple NextBSD VM's you can confirm the hostname by typing `hostname` as root from the UTM VM console.
+In the case of multiple NextBSD VM's you can confirm the hostname by typing `hostname` in the UTM VM console.
 
-After logging in the following process will install the bleeding edge version of Gershwin Desktop from developer branches which is more useful for testing resolution change functionality and other new items.
+These steps need root, so start a root shell first with `sudo -i`. The following process will install the bleeding edge version of Gershwin Desktop from developer branches which is more useful for testing resolution change functionality and other new items.
 
 ```sh
+sudo -i
 pkg update
 pkg install -y xlibre git
 git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Developer
@@ -81,7 +82,7 @@ fetch $BASE/io.github.gershwin-desktop.loginwindow.plist
 reboot
 ```
 
-After the reboot is complete you can login as `admin` with no password.  Passwords can be set and users can be managed with `sudo dscli`.
+After the reboot is complete you can log in as `admin` with no password at the Gershwin login window.  Passwords can be set and users can be managed with `sudo dscli`.
 
 ![Screenshot of the Gershwin desktop](https://github.com/user-attachments/assets/8b0bfe69-73cc-41af-8817-d343c47b35cd)
 

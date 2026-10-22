@@ -80,13 +80,16 @@ Check the device name twice. `dd` will overwrite whatever you point it at.
 
 ## 3. Log in
 
-After roughly ten seconds a `login:` prompt appears. A normal boot hides the
-kernel's messages, so you only see a few lines from launchd before the prompt.
-To watch everything — the kernel probing devices, launchd starting its daemons,
-DHCP on the first Ethernet interface — type `boot -v` at the loader prompt
-instead.
+After roughly ten seconds the console logs you in automatically as **`admin`**,
+the one account a fresh image has. It has no password and can use `sudo`
+without one. Use `sudo` for anything that needs root, or `sudo -i` for a root
+shell. Setting a password on `admin`, or adding a second account, stops the
+automatic login; see [User Management](User-Management).
 
-Log in as **`root`** with **no password** — just press Enter.
+A normal boot hides the kernel's messages, so you only see a few lines from
+launchd before the shell prompt. To watch everything — the kernel probing
+devices, launchd starting its daemons, DHCP on the first Ethernet interface —
+type `boot -v` at the loader prompt instead.
 
 ## 4. Confirm it is really NextBSD
 
