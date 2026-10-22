@@ -86,6 +86,17 @@ without one. Use `sudo` for anything that needs root, or `sudo -i` for a root
 shell. Setting a password on `admin`, or adding a second account, stops the
 automatic login; see [User Management](User-Management).
 
+On the live image, the console then looks like this:
+
+![The NextBSD console after booting the live image: the getty line, the Welcome to NextBSD! banner, a "Running from live media" note with four first steps, and the admin prompt](https://raw.githubusercontent.com/wiki/nextbsd/nextbsd/images/console-live-iso.png)
+
+The banner comes from `nextbsd-fetch`. On live media it adds the four first
+steps — set a password, set the time zone, connect to wireless, install to
+disk. An installed system shows the same banner with your root disk under
+`storage`, and leaves the first steps out:
+
+![The NextBSD console on an installed system: the getty line, the Welcome to NextBSD! banner with the root disk under storage, and the admin prompt](https://raw.githubusercontent.com/wiki/nextbsd/nextbsd/images/console-installed.png)
+
 A normal boot hides the kernel's messages, so you only see a few lines from
 launchd before the shell prompt. To watch everything — the kernel probing
 devices, launchd starting its daemons, DHCP on the first Ethernet interface —
