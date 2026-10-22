@@ -9,6 +9,7 @@ from Darwin instead.
 |---|---|
 | `init(8)` is PID 1 | **`launchd(8)`** is PID 1 |
 | Services via `rc(8)` — `rc.conf` plus `rc.d/*` scripts | Services as **`.plist` files** under `/System/Library/LaunchDaemons/` |
+| Per-user services: none, or a user `crontab` | A **per-user launchd** for each logged-in user, running that user's LaunchAgents; logins join it through `pam_launchd` |
 | The base `syslogd(8)` | **Darwin's `syslogd`** (Apple System Logger) plus `notifyd` as a cross-process event bus |
 | Device events via `devd`/`devmatch` (FreeBSD), `devpubd`/`drvctl` (NetBSD), `hotplugd` (OpenBSD) | **In-kernel IORegistry** at `/dev/ioregistry`, browsed with `ioreg` |
 | Modules via `kldload` (FreeBSD) or `modload`/`modctl` (NetBSD); OpenBSD dropped them | **Kernel extensions** via `kextload`/`kextstat`; the `kld*` CLIs are retired, the syscalls remain |

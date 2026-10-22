@@ -29,6 +29,11 @@ If you are porting instructions written for macOS, the mechanical translation is
 |---|---|---|
 | `/System/Library/LaunchDaemons/` | launchd (PID 1) | OS daemon plists — scanned **first** |
 | `/Local/Library/LaunchDaemons/` | launchd (PID 1) | Third-party daemon plists — scanned **second** |
+| `/System/Library/LaunchAgents/` | per-user launchd | OS agent plists, run as each logged-in user |
+| `/Local/Library/LaunchAgents/` | per-user launchd | Agent plists for every user on this machine |
+| `~/Library/LaunchAgents/` | per-user launchd | A user's own agent plists |
+| `/private/var/log/com.apple.launchd/` | launchd (PID 1) | PID 1's own debug, performance and shutdown logs, when enabled |
+| `/private/var/log/com.apple.launchd.peruser.<uid>/` | per-user launchd | Each per-user launchd's own logs |
 | `/System/Library/Extensions/` | `kextd`, `kextload` | Kernel extensions (drivers) |
 | `/dev/ioregistry` | `ioreg`, `libIOKit` | The in-kernel IOKit registry |
 | `/boot/kernel/kernel` | loader | The kernel |

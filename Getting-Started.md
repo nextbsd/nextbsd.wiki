@@ -80,8 +80,11 @@ Check the device name twice. `dd` will overwrite whatever you point it at.
 
 ## 3. Log in
 
-After roughly ten seconds you will see launchd start its daemons, DHCP fire on
-the first Ethernet interface, syslog come up, and a `login:` prompt.
+After roughly ten seconds a `login:` prompt appears. A normal boot hides the
+kernel's messages, so you only see a few lines from launchd before the prompt.
+To watch everything — the kernel probing devices, launchd starting its daemons,
+DHCP on the first Ethernet interface — type `boot -v` at the loader prompt
+instead.
 
 Log in as **`root`** with **no password** — just press Enter.
 

@@ -12,20 +12,33 @@ Standard FreeBSD tools you already know — `ps`, `top`, `netstat`, `ifconfig`,
 
 ### `launchctl(1)` — control launchd jobs
 
-launchd is PID 1. It starts, monitors and restarts every system service.
+launchd is PID 1. It starts, monitors and restarts every system service. Each
+logged-in user also gets a per-user launchd, `com.apple.launchd.peruser.<uid>`,
+which runs that user's LaunchAgents. NextBSD's launchd and launchctl are Apple's
+launchd-842, the version in OS X 10.9.
 
 ```sh
-launchctl list                        # every job launchd knows about
+sudo launchctl list                   # the system launchd (PID 1): daemons, per-user launchds
+launchctl list                        # your own per-user launchd: your agents and sessions
 launchctl list com.apple.syslogd      # the plist for one job
 launchctl load -w /System/Library/LaunchDaemons/com.apple.notifyd.plist
 launchctl unload -w /System/Library/LaunchDaemons/com.apple.notifyd.plist
+launchctl managername                 # your session type: Background for a normal login
 ```
 
 `-w` makes the change persist across reboots by marking the job (dis)abled rather
 than only acting on the running system.
 
+`launchctl` run as root always talks to PID 1, which is why `sudo launchctl list`
+and `launchctl list` differ. Both include `0x….anonymous.<name>` entries:
+processes launchd did not start but which have talked to it, such as login
+shells and `sshd` sessions. `launchctl print`, `kickstart`, `bootout` and the
+other OS X 10.10 subcommands do not exist here.
+
 See **[Service Management with launchd](Service-Management-with-launchd)** for
-writing your own job plists. Related pages: `launchd(8)`, `launchd.plist(5)`.
+sample output of both listings, per-user sessions and LaunchAgents, the other
+subcommands, and writing your own job plists. Related pages: `launchd(8)`,
+`launchd.plist(5)`, `pam_launchd(8)`.
 
 ---
 
@@ -232,6 +245,6 @@ that speaks Mach IPC directly.
 | **1** — commands | `launchctl`, `syslog`, `notifyutil`, `dns-sd`, `cpdup`, `mig`, `migcom` |
 | **3** — library | `notify`, `asl`, `syslog`, the `dispatch_*` family |
 | **5** — file formats | `launchd.plist`, `asl.conf`, `syslog.conf`, `newsyslog.conf`, `nss_mdns.conf` |
-| **8** — daemons and admin | `launchd`, `configd`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `libnss_mdns` |
+| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `libnss_mdns` |
 
 `man -k <topic>` searches all of them.

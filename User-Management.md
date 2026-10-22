@@ -55,7 +55,9 @@ which store it is working on. You do not pick.
 
 Creates a home directory, mode 0755 and owned by the user, **and nothing inside
 it**. `adduser` runs it once the record is written, and `/etc/pam.d/login` and
-`sshd` run it at login for an account that has no home, so by hand it is for
+`sshd` run it at login for an account that has no home (the same two files also
+run `pam_launchd`, which moves each login into the user's per-user launchd; see
+[Service Management with launchd](Service-Management-with-launchd#per-user-launchd-and-sessions)), so by hand it is for
 the cases those miss: a plist restored or copied from another machine, or an
 account written by something other than `adduser`, such as Gershwin's `dscli`.
 An existing home is left alone.
