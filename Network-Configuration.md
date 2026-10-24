@@ -79,10 +79,17 @@ report not found.
 
 ## Static IPv4
 
-There are two ways to set a static address. Use the first to try something
-out. Use the second when it has to survive a reboot.
+There are three ways to set a static address:
 
-### For now: `ipconfig set`
+| Method | Lasts | Router and DNS | Takes effect |
+|---|---|---|---|
+| `ipconfig set` | Until reboot | No | Immediately |
+| `scutil --prefs` | Permanently | Yes | Immediately |
+| Edit `preferences.plist` by hand | Permanently | Yes | After a reboot or an `ipconfigd` restart |
+
+All three are root-only.
+
+### Temporary: `ipconfig set`
 
 ```sh
 sudo ipconfig set em0 MANUAL 192.168.1.50 255.255.255.0
@@ -96,8 +103,8 @@ used.
 Two things to know:
 
 - **It does not set a router.** Apple's `ipconfig set` has no router argument,
-  so the interface has no default route. For a router, use the preferences file
-  below.
+  so the interface has no default route. For a router, use one of the permanent
+  methods below.
 - **It is not saved.** The setting lasts until the next `ipconfig set` on that
   interface, a restart of `ipconfigd`, or a reboot.
 
@@ -111,9 +118,9 @@ sudo ipconfig set em0 NONE      # remove the configuration and leave em0 alone
 After `NONE`, link changes no longer bring DHCP back. The interface stays
 unconfigured until you run `ipconfig set em0 DHCP` or `ipconfigd` restarts.
 
-### Permanently: network preferences
+### Where permanent settings live
 
-Persistent settings live in the same file macOS uses, which also holds the
+Permanent settings are stored in the same file macOS uses, which also holds the
 hostname:
 
 ```
@@ -121,11 +128,92 @@ hostname:
 ```
 
 The file uses Apple's layout. A **network service** describes one interface,
-and the **current set** lists the services in use. NextBSD does not have a
-Network preference pane yet
-([nextbsd#396](https://github.com/nextbsd/nextbsd/issues/396)), so for now you
-write the file yourself. This example gives `em0` a static address, a router
-and two DNS servers:
+and the **current set** lists the services in use. Both permanent methods
+write the same keys to this file. One uses `scutil` and the other a text
+editor.
+
+### Permanent: `scutil --prefs`
+
+`scutil --prefs` is Apple's interactive editor for the preferences file. You
+build a dictionary with `d.init` and `d.add`, store it at a path with `set`, and
+save with `commit`. This example gives `em0` a static address, a router and two
+DNS servers:
+
+```
+sudo scutil --prefs
+> d.init
+> d.add DeviceName em0
+> d.add Type Ethernet
+> d.add Hardware Ethernet
+> set /NetworkServices/ETH0/Interface
+> d.init
+> d.add ConfigMethod Manual
+> d.add Addresses * 192.168.1.50
+> d.add SubnetMasks * 255.255.255.0
+> d.add Router 192.168.1.1
+> set /NetworkServices/ETH0/IPv4
+> d.init
+> d.add ServerAddresses * 192.168.1.1 9.9.9.9
+> set /NetworkServices/ETH0/DNS
+> set /Sets/SET0/Network/Service/ETH0 /NetworkServices/ETH0
+> get /
+> d.add CurrentSet /Sets/SET0
+> set /
+> commit
+> quit
+```
+
+What the steps do:
+
+- **The first three blocks** create the service, named `ETH0`, with its
+  interface, its IPv4 settings and its DNS servers. A `*` after the key makes the
+  value an array.
+- **`set /Sets/SET0/Network/Service/ETH0 /NetworkServices/ETH0`** adds the
+  service to a set named `SET0`. With a second argument, `set` writes a link to
+  that path rather than a dictionary, so the service has to exist first.
+- **`get /`, `d.add CurrentSet …`, `set /`** make `SET0` the current set. `get
+  /` loads the existing top-level values first, so nothing else in the file is
+  lost.
+- **`commit`** saves the file. `ipconfigd` is notified and switches `em0` to the
+  new address straight away: it removes the DHCP lease, probes the new address,
+  then installs the address, the route and the DNS servers.
+
+Check the result:
+
+```sh
+ipconfig getsummary em0       # ConfigMethod : Manual
+netstat -rn                   # default via 192.168.1.1
+cat /etc/resolv.conf
+```
+
+To go back to DHCP, change the method and commit:
+
+```
+sudo scutil --prefs
+> d.init
+> d.add ConfigMethod DHCP
+> set /NetworkServices/ETH0/IPv4
+> commit
+> quit
+```
+
+Under DHCP, the DNS servers come from the lease, and the service's `DNS`
+servers are ignored. You can leave them in the file, or run
+`remove /NetworkServices/ETH0/DNS` before `commit` to remove them.
+
+Type `help` at the `>` prompt for the full command list, and `get <path>` then
+`d.show` to see what is stored at a path. `ETH0` and `SET0` are only names. macOS
+uses UUIDs, which `uuidgen` makes, but any unique string works.
+
+A method set with `ipconfig set` takes priority over the file. If you used
+`ipconfig set` on the interface earlier in this boot, run
+`sudo ipconfig set em0 DHCP` first. That clears it, and the file's setting is
+applied in its place.
+
+### Permanent: editing the XML by hand
+
+You can also write the file directly, which is useful when you prepare an image.
+This example matches the `scutil` one above:
 
 ```sh
 sudo mkdir -p /Local/Library/Preferences/SystemConfiguration
@@ -204,15 +292,14 @@ sudo chmod 644 /Local/Library/Preferences/SystemConfiguration/preferences.plist
 Some notes on the file:
 
 - **The two IDs are only names.** The service ID appears three times and the
-  set ID twice, and every copy has to match. macOS uses UUIDs (`uuidgen` makes
-  one), but any unique string works.
+  set ID twice, and every copy has to match.
 - **This replaces the whole file.** If you had set a hostname, set it again
   afterwards with `sudo scutil --set ComputerName …`. `scutil` adds the
   name without touching the network keys.
-- **`ConfigMethod`** is `Manual` or `DHCP`. A `DHCP` service is useful when you
-  want to keep DHCP but supply your own DNS servers.
+- **`ConfigMethod`** is `Manual` or `DHCP`.
 - **`SubnetMasks`** can be left out, in which case the classful mask is used.
-  **`Router`** and **`DNS`** are also optional.
+  **`Router`** and **`DNS`** are also optional. `DNS` is only used with
+  `Manual`.
 - **More interfaces** need one service each in `NetworkServices` and one
   `__LINK__` entry each in the set. An interface that no service names stays
   on DHCP.
@@ -227,10 +314,9 @@ sudo launchctl load   /System/Library/LaunchDaemons/com.apple.IPConfiguration.pl
 ipconfig getsummary em0       # ConfigMethod : Manual
 ```
 
-`ipconfigd` also watches the file. Any program that saves it through the
-SystemConfiguration API (a future Network pane, or `scutil --prefs`) changes the
-interface straight away. Editing the file directly does not notify it, which is
-why the restart is needed.
+The restart is needed because `ipconfigd` is told about changes saved through
+the SystemConfiguration API, which is what `scutil --prefs` uses, but not about
+edits to the file itself.
 
 To return to DHCP everywhere, delete the `CurrentSet`, `NetworkServices` and
 `Sets` keys (or the whole file, if it holds nothing else) and restart
@@ -238,7 +324,9 @@ To return to DHCP everywhere, delete the `CurrentSet`, `NetworkServices` and
 
 ### Turning IPv4 off on one interface
 
-Give the interface a service with no `IPv4` dictionary. `ipconfigd` leaves an
+Give the interface a service with no `IPv4` dictionary. With `scutil --prefs`,
+that means the `Interface` block and the set link from the example, with no
+`set …/IPv4`. `ipconfigd` leaves an
 interface like that completely alone: it does not bring it up and does not run
 DHCP on it. Do this for an interface that another tool manages.
 
@@ -317,7 +405,7 @@ that an interface came, went or changed.
 |---|---|
 | No address at all | `ipconfig getsummary em0`. `LinkStatusActive : TRUE` means the link is up, and `Active : FALSE` means it is down. Then check `ConfigMethod`. `NONE` means `ipconfig set … NONE` or a service with IPv4 off. |
 | Manual address not applied | `/var/log/ipconfigd.stderr`. On startup, and on every change, it logs each interface's method, for example `em0: ConfigMethod Manual 192.168.1.50`, or `invalid IPv4 configuration; leaving it alone` if the service is malformed. |
-| Address set but no default route | A static address from `ipconfig set` has no router. Use the preferences file. |
+| Address set but no default route | A static address from `ipconfig set` has no router. Use `scutil --prefs` or the XML file, which can include a `Router`. |
 | Wrong DNS servers | `/etc/resolv.conf` follows the **primary** interface. Check which one that is with `show State:/Network/Global/IPv4` in `scutil`. |
 | Wi-Fi associated but no address | See [Wireless Networking](Wireless-Networking). DHCP waits until the port is authenticated. |
 
@@ -325,17 +413,17 @@ The daemon's log is **`/var/log/ipconfigd.stderr`**.
 
 ## Current limits
 
-- **No Network preference pane yet.** Persistent settings have to be written
-  by hand ([nextbsd#396](https://github.com/nextbsd/nextbsd/issues/396)).
 - **IPv4 methods:** only `DHCP`, `Manual` and none. `BOOTP`, `INFORM`,
   `LinkLocal` and `Failover` are accepted in the file but not acted on. An
   interface set to one of them is left alone rather than given DHCP.
-- **DNS:** only `ServerAddresses`, and only IPv4 servers. Search domains from the
-  preferences file are not applied.
+- **DNS:** only `ServerAddresses`, only IPv4 servers, and only for `Manual`
+  services. A `DHCP` service always uses the lease's DNS servers. Search domains
+  from the preferences file are not applied.
 - **IPv6:** SLAAC only. There is no DHCPv6, no static IPv6 and no per-interface
   switch.
-- **`scutil --net`, `--dns`, `--proxy` and `--renew`** are not ported yet. Use
-  `ipconfig`, and `scutil` in interactive mode.
+- **`scutil --net`, `--dns`, `--proxy` and `--renew`** are not ported yet, and
+  neither is `networksetup`. Use `scutil --prefs` for settings and `ipconfig`
+  for status.
 - **No `ipconfig(8)` manual page** is installed. `ipconfig` with no arguments
   prints its usage.
 
