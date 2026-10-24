@@ -27,7 +27,7 @@ toolchain → nextbsd-freebsd-compat (base) ─┐
 | **[nextbsd-freebsd-compat](https://github.com/nextbsd/nextbsd-freebsd-compat)** | The curated FreeBSD-source base userland, built from a srclist. |
 | **[nextbsd-pkg](https://github.com/nextbsd/nextbsd-pkg)** | Turns the above artifacts into `pkg(8)` packages and publishes a flat repo. |
 | **[nextbsd-overlays](https://github.com/nextbsd/nextbsd-overlays)** | Seed-once system config for images — `/etc`, loader fragments. |
-| **[nextbsd-kernel-toolchain](https://github.com/nextbsd/nextbsd-kernel-toolchain)** | Cross-build toolchain containers. |
+| **[nextbsd-toolchain](https://github.com/nextbsd/nextbsd-toolchain)** | Cross-build toolchain containers for every NextBSD build (renamed from nextbsd-kernel-toolchain; the image is still `ghcr.io/nextbsd/nextbsd-kernel-toolchain`). |
 
 ## How the build actually runs
 
