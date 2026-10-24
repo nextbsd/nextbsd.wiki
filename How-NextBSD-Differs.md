@@ -13,9 +13,11 @@ from Darwin instead.
 | The base `syslogd(8)` | **Darwin's `syslogd`** (Apple System Logger) plus `notifyd` as a cross-process event bus |
 | Device events via `devd`/`devmatch` (FreeBSD), `devpubd`/`drvctl` (NetBSD), `hotplugd` (OpenBSD) | **In-kernel IORegistry** at `/dev/ioregistry`, browsed with `ioreg` |
 | Modules via `kldload` (FreeBSD) or `modload`/`modctl` (NetBSD); OpenBSD dropped them | **Kernel extensions** via `kextload`/`kextstat`; the `kld*` CLIs are retired, the syscalls remain |
-| A base DHCP client — `dhclient`, `dhcpcd`, `dhcpleased` | **`ipconfigd`** — DHCPv4, ARP probing, lease renewal, publishing to `SCDynamicStore` |
+| A base DHCP client — `dhclient`, `dhcpcd`, `dhcpleased` | **`ipconfigd`** — DHCPv4, static IPv4 and IPv6 SLAAC on every interface, conflict detection, publishing to `SCDynamicStore` |
+| `ifconfig_*` and `defaultrouter` in `rc.conf` | **Network services** in `preferences.plist`, or `ipconfig set` for the running system |
+| Link and address changes through the routing socket | **Darwin kernel events** on a `PF_SYSTEM` socket, plus `com.apple.system.config.network_change` on the notification bus |
 | `mdnsd`, if installed | **Darwin's `mDNSResponder`** with the full client API |
-| Nothing equivalent | **`configd`** and `SCDynamicStore` — the system-wide key/value store Darwin daemons expect |
+| Nothing equivalent | **`configd`** and `SCDynamicStore` — the system-wide key/value store Darwin daemons expect, inspected with `scutil` |
 | Nothing equivalent | **Mach IPC** in-kernel, with `libsystem_kernel`, `libdispatch`, `libxpc`, `liblaunch` and `libCoreFoundation` in userland |
 | `uname -s` names the upstream BSD | `uname -s` is **`NextBSD`**; `nextbsd-version` reports build stamps |
 

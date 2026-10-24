@@ -89,7 +89,12 @@ or a 4-way handshake would be rude. Watch progress with `wlan status`.
 | `wpa_supplicant is not reachable` | The interface exists but its `wpa_supplicant` died or never started. `/var/log/wland.stderr` will say why. |
 
 The log is at **`/var/log/wland.stderr`** and is the first place to look for any
-of these.
+of these. To see what `wland` has told the rest of the system, including the
+`Authenticated` flag that DHCP waits for, ask `configd`:
+
+```sh
+echo 'show State:/Network/Interface/wlan0/AirPort' | scutil
+```
 
 Driver support matters here too: on amd64, Intel wireless arrives as
 `IntelWiFi.kext` — see **[Hardware Support](Hardware-Support)**. If `kextstat`
@@ -118,6 +123,7 @@ does not show a driver bound to your card, `wland` has no radio to manage.
 
 ## See also
 
+- **[Network Configuration](Network-Configuration)** — addresses, DNS and static IP once you are connected
 - **[Hardware Support](Hardware-Support)** — wireless driver kexts
 - **[Command Reference](Command-Reference)** — the other Darwin-derived tools
-- `wlan(8)`, `wland(8)`, `ipconfigd(8)`, `wpa_supplicant(8)`
+- `wlan(8)`, `wland(8)`, `scutil(8)`, `wpa_supplicant(8)`

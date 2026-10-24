@@ -99,7 +99,7 @@ disk. An installed system shows the same banner with your root disk under
 
 A normal boot hides the kernel's messages, so you only see a few lines from
 launchd before the shell prompt. To watch everything — the kernel probing
-devices, launchd starting its daemons, DHCP on the first Ethernet interface —
+devices, launchd starting its daemons, DHCP on each network interface —
 type `boot -v` at the loader prompt instead.
 
 ## 4. Confirm it is really NextBSD
@@ -118,15 +118,17 @@ what the command is for.
 
 ## 5. Networking
 
-`ipconfigd`, Darwin's DHCPv4 client, configures the first Ethernet interface it
-finds at boot. Under QEMU's user-mode networking you will get `10.0.2.15/24`,
-gateway `10.0.2.2`, DNS at `10.0.2.3`.
+`ipconfigd`, Darwin's IP configuration daemon, runs DHCP and IPv6
+autoconfiguration on every interface with a link. Under QEMU's user-mode
+networking you will get `10.0.2.15/24`, gateway `10.0.2.2`, DNS at `10.0.2.3`.
 
 ```sh
 ipconfig getifaddr em0   # the interface's IP address
-ipconfig ifcount         # how many interfaces there are
+ipconfig getsummary em0  # method, addresses, router, DHCP state
 netstat -rn              # routing table, exactly as you'd expect
 ```
+
+To use a static address instead, see **[Network Configuration](Network-Configuration)**.
 
 `ipconfig(8)` here is **Darwin's** tool, not FreeBSD's `ifconfig(8)`. Both are on
 the image and they are not interchangeable.

@@ -106,28 +106,49 @@ See `notify(3)` for the C API and `notifyd(8)` for the daemon.
 
 ## Networking
 
-### `ipconfig(8)` — Darwin's IP configuration client
+### `ipconfig` — Darwin's IP configuration client
 
-**Not** FreeBSD's `ifconfig`. Different tool, different arguments; both are on
-the system.
+This is **not** FreeBSD's `ifconfig`. It is a different tool with different
+arguments, and both are on the system. `ipconfig` asks `ipconfigd` what it has
+configured, and tells it to change.
 
 ```sh
-ipconfig getifaddr em0     # IP address of one interface
-ipconfig ifcount           # number of interfaces
+ipconfig getifaddr em0                     # IP address of one interface
+ipconfig getoption em0 router              # one DHCP option: router, domain_name_server, lease_time, ...
+ipconfig getoption "" domain_name_server   # "" means the primary interface
+ipconfig getsummary em0                    # everything about em0: method, addresses, DHCP state, link
+ipconfig ifcount                           # number of interfaces
+ipconfig waitall                           # block until every interface has finished DHCP
+sudo ipconfig set em0 MANUAL 192.168.1.50 255.255.255.0   # static address, until reboot
+sudo ipconfig set em0 DHCP                 # back to DHCP
+sudo ipconfig set em0 NONE                 # deconfigure and leave the interface alone
 ```
 
-`ipconfigd` is the daemon: it does DHCPv4, ARP probing and lease renewal, then
-publishes results into `configd`'s `SCDynamicStore`, where other daemons read
-them.
+`ipconfigd` is the daemon. It runs DHCPv4, static IPv4 and IPv6 SLAAC on every
+interface with a link, handles address conflicts and lease renewal, and
+publishes the results into `configd`'s `SCDynamicStore`, where other daemons
+read them.
 
-**Static addressing is on the way.** Interfaces are configured by DHCP today.
-Manual addressing is tracked in
-[nextbsd-userland#58](https://github.com/nextbsd/nextbsd-userland/issues/58),
-and the Network preference pane that will expose it — along with DNS and search
-domains — in [nextbsd#396](https://github.com/nextbsd/nextbsd/issues/396).
-Both are open; follow them for progress, or say hello in
-[Discussions](https://github.com/orgs/nextbsd/discussions) if you need it
-sooner.
+`ipconfig set` only lasts until a reboot. To make a static address permanent,
+with a router and DNS servers, see
+**[Network Configuration](Network-Configuration)**.
+
+### `scutil(8)` — system configuration
+
+Apple's `scutil`, which reads and writes `configd`'s dynamic store and the
+system preferences.
+
+```sh
+sudo scutil --set ComputerName nextbsd     # name the machine; takes effect immediately
+scutil --get HostName                      # also ComputerName, LocalHostName
+scutil -w State:/Network/Global/IPv4 -t 30 # wait up to 30 s for a primary interface
+echo 'show State:/Network/Global/IPv4' | scutil   # read one dynamic-store key
+scutil                                     # interactive: list, show, n.add, n.watch, help
+sudo scutil --prefs                        # interactive editor for preferences.plist
+```
+
+The `--net`, `--dns`, `--proxy`, `--nwi`, `--renew` and `-r` options are not
+ported yet.
 
 ### `caffeinate(8)` — keep the machine awake
 
@@ -196,13 +217,16 @@ hostname                        # the current name
 sysctl kern.hostname            # same value, from the kernel
 ```
 
-`hostname` reports the name but does not persist a change — at the next boot,
-`hostnamed` re-decides from system preferences, DHCP, reverse DNS and Bonjour, in
-that order. To set a name that sticks, see
-**[Setting the Hostname](Setting-the-Hostname)**.
+`hostname` reports the name, but a name set with it is lost at the next boot,
+when `hostnamed` chooses again from system preferences, DHCP, reverse DNS and
+Bonjour, in that order. To set a name that lasts, use `scutil`:
 
-There is no `scutil` in this port, so the preference is written as a plist by
-hand.
+```sh
+sudo scutil --set ComputerName nextbsd
+```
+
+See **[Setting the Hostname](Setting-the-Hostname)** for `HostName` and
+`LocalHostName`, and for how the name is chosen.
 
 ---
 
@@ -245,6 +269,6 @@ that speaks Mach IPC directly.
 | **1** — commands | `launchctl`, `syslog`, `notifyutil`, `dns-sd`, `cpdup`, `mig`, `migcom` |
 | **3** — library | `notify`, `asl`, `syslog`, the `dispatch_*` family |
 | **5** — file formats | `launchd.plist`, `asl.conf`, `syslog.conf`, `newsyslog.conf`, `nss_mdns.conf` |
-| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `libnss_mdns` |
+| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `libnss_mdns` |
 
 `man -k <topic>` searches all of them.

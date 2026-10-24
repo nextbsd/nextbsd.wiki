@@ -16,6 +16,7 @@ www.nextbsd.org
 - [Service Management with launchd](Service-Management-with-launchd)
 - [User Management](User-Management)
 - [Directory Services](Directory-Services)
+- [Network Configuration](Network-Configuration)
 - [Setting the Hostname](Setting-the-Hostname)
 - [Advertising Services with Bonjour](Advertising-Services-with-Bonjour)
 - [Hardware Support](Hardware-Support)

@@ -1,5 +1,6 @@
 A machine running NextBSD answers to `<name>.local` as soon as
-`mDNSResponder` is up, but that only advertises the *host*. Advertising a
+`mDNSResponder` is up. It also publishes a `_device-info._tcp` record carrying
+its hardware model, as a Mac does. But that only advertises the *host*. Advertising a
 *service*, so that it turns up in `dns-sd -B` or any Bonjour browser,
 normally means writing code: a DNS-SD registration lives only as long as the
 process that made it.
