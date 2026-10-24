@@ -136,8 +136,38 @@ editor.
 
 `scutil --prefs` is Apple's interactive editor for the preferences file. You
 build a dictionary with `d.init` and `d.add`, store it at a path with `set`, and
-save with `commit`. This example gives `em0` a static address, a router and two
-DNS servers:
+save with `commit`. You can pipe the commands in as one command, or type them
+at its `>` prompt. Both examples below give `em0` a static address, a router
+and two DNS servers.
+
+As one command, for scripts or pasting:
+
+```sh
+sudo scutil --prefs <<'EOF'
+d.init
+d.add DeviceName em0
+d.add Type Ethernet
+d.add Hardware Ethernet
+set /NetworkServices/ETH0/Interface
+d.init
+d.add ConfigMethod Manual
+d.add Addresses * 192.168.1.50
+d.add SubnetMasks * 255.255.255.0
+d.add Router 192.168.1.1
+set /NetworkServices/ETH0/IPv4
+d.init
+d.add ServerAddresses * 192.168.1.1 9.9.9.9
+set /NetworkServices/ETH0/DNS
+set /Sets/SET0/Network/Service/ETH0 /NetworkServices/ETH0
+get /
+d.add CurrentSet /Sets/SET0
+set /
+commit
+quit
+EOF
+```
+
+Or interactively, typing the same commands at the prompt:
 
 ```
 sudo scutil --prefs
@@ -187,6 +217,18 @@ cat /etc/resolv.conf
 ```
 
 To go back to DHCP, change the method and commit:
+
+```sh
+sudo scutil --prefs <<'EOF'
+d.init
+d.add ConfigMethod DHCP
+set /NetworkServices/ETH0/IPv4
+commit
+quit
+EOF
+```
+
+Or interactively:
 
 ```
 sudo scutil --prefs
@@ -346,8 +388,8 @@ IPv6 is automatic and has no settings yet. On every interface with a link,
 
 IPv6 runs alongside IPv4 whether IPv4 is DHCP or Manual. `ipconfig set` accepts
 the IPv6 methods (`AUTOMATIC-V6`, `MANUAL-V6`, `NONE-V6`) but answers
-`operation not supported` for now. IPv6 cannot be switched off for one
-interface yet, and DHCPv6 is not supported.
+`operation not supported` for now ([nextbsd-userland#423](https://github.com/nextbsd/nextbsd-userland/issues/423)). IPv6 cannot be switched off for one
+interface yet, and DHCPv6 is not supported ([nextbsd-userland#424](https://github.com/nextbsd/nextbsd-userland/issues/424)).
 
 ## Address conflicts
 
@@ -415,17 +457,27 @@ The daemon's log is **`/var/log/ipconfigd.stderr`**.
 
 - **IPv4 methods:** only `DHCP`, `Manual` and none. `BOOTP`, `INFORM`,
   `LinkLocal` and `Failover` are accepted in the file but not acted on. An
-  interface set to one of them is left alone rather than given DHCP.
+  interface set to one of them is left alone rather than given DHCP
+  ([nextbsd-userland#426](https://github.com/nextbsd/nextbsd-userland/issues/426)).
 - **DNS:** only `ServerAddresses`, only IPv4 servers, and only for `Manual`
   services. A `DHCP` service always uses the lease's DNS servers. Search domains
-  from the preferences file are not applied.
-- **IPv6:** SLAAC only. There is no DHCPv6, no static IPv6 and no per-interface
-  switch.
-- **`scutil --net`, `--dns`, `--proxy` and `--renew`** are not ported yet, and
-  neither is `networksetup`. Use `scutil --prefs` for settings and `ipconfig`
-  for status.
-- **No `ipconfig(8)` manual page** is installed. `ipconfig` with no arguments
-  prints its usage.
+  from the preferences file are not applied ([nextbsd-userland#425](https://github.com/nextbsd/nextbsd-userland/issues/425)).
+- **IPv6:** SLAAC only. There is no static IPv6, no link-local-only mode and no
+  per-interface switch ([nextbsd-userland#423](https://github.com/nextbsd/nextbsd-userland/issues/423)).
+- **DHCPv6** is not supported ([nextbsd-userland#424](https://github.com/nextbsd/nextbsd-userland/issues/424)).
+- **Network services:** state is published under an ID derived from the MAC
+  address, not the service ID, and a service marked inactive as a whole is not
+  honoured ([nextbsd-userland#427](https://github.com/nextbsd/nextbsd-userland/issues/427)).
+- **`scutil --net`** is not ported yet ([nextbsd-userland#428](https://github.com/nextbsd/nextbsd-userland/issues/428)). Use `scutil --prefs` for
+  settings.
+- **`scutil --dns`, `--proxy`, `--nwi`, `--renew` and `-r`** are not ported
+  yet ([nextbsd-userland#429](https://github.com/nextbsd/nextbsd-userland/issues/429)). Use `ipconfig` and interactive `scutil` for status.
+- **`ipconfig`:** `getoption` cannot report `domain_name` or the renewal times,
+  most of Apple's other subcommands are missing, and no `ipconfig(8)` manual
+  page is installed ([nextbsd-userland#430](https://github.com/nextbsd/nextbsd-userland/issues/430)). `ipconfig` with no arguments prints its usage.
+
+All of these are tracked in the
+[E20 Networking gaps epic](https://github.com/nextbsd/nextbsd/issues/543).
 
 ## See also
 

@@ -147,8 +147,10 @@ scutil                                     # interactive: list, show, n.add, n.w
 sudo scutil --prefs                        # interactive editor for preferences.plist
 ```
 
-The `--net`, `--dns`, `--proxy`, `--nwi`, `--renew` and `-r` options are not
-ported yet.
+`--net` is not ported yet ([nextbsd-userland#428](https://github.com/nextbsd/nextbsd-userland/issues/428)), and neither are `--dns`, `--proxy`,
+`--nwi`, `--renew` and `-r` ([nextbsd-userland#429](https://github.com/nextbsd/nextbsd-userland/issues/429)). For a static address, see
+**[Network Configuration](Network-Configuration)**, which covers both the
+one-shot and the interactive `scutil --prefs` forms.
 
 ### `caffeinate(8)` — keep the machine awake
 

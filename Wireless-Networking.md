@@ -115,10 +115,13 @@ does not show a driver bound to your card, `wland` has no radio to manage.
 ## Current limits
 
 - **WPA-Enterprise (802.1X) networks cannot be joined.** `scan` lists them, but
-  `connect` only knows PSK and open networks.
+  `connect` only knows PSK and open networks ([nextbsd-userland#431](https://github.com/nextbsd/nextbsd-userland/issues/431)).
 - **`scan` may return a short list the first time.** It sleeps a fixed interval
   before reading the cache rather than waiting for a scan-complete event, so a
-  slow radio can under-report. Run it again for fresher results.
+  slow radio can under-report. Run it again for fresher results ([nextbsd-userland#432](https://github.com/nextbsd/nextbsd-userland/issues/432)).
+
+Both are tracked in the
+[E20 Networking gaps epic](https://github.com/nextbsd/nextbsd/issues/543).
 
 ## See also
 
