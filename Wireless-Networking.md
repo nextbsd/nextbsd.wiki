@@ -3,8 +3,7 @@ You drive it with **`wlan(8)`**, and you do not run `wland` by hand.
 
 `wlan` is a pure-C Mach client — it looks up the `org.nextbsd.wlan` Mach service
 and issues MIG RPCs. It links neither CoreFoundation nor SystemConfiguration,
-which makes it the **only** supported way for anything above the Mach line,
-including the Gershwin desktop, to drive WLAN.
+and it is the supported way to drive WLAN.
 
 ## Joining a network
 
