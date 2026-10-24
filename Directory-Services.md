@@ -29,9 +29,7 @@ one order and takes the first answer:
 
 `Domain.plist` is a marker. `dspromote` writes it and `dsdemote` removes it.
 It holds an empty dictionary and its contents are never read: any file at that
-path makes the machine a server. It is the same file at the same path that
-Gershwin's `dscli` uses (`dscli promote` writes it, `dscli demote` removes
-it), so a machine promoted by either tool is a server to both.
+path makes the machine a server.
 
 Two things follow from the order:
 
@@ -301,12 +299,6 @@ all of this, on every machine in every role.
 While bound, a client's own property lists in `/Local` are shadowed entirely.
 Every regular account it resolves is the server's. Those local records are
 not deleted, and they come back the moment `/Network` is no longer mounted.
-
-**Gershwin's `dscli` coexists.** It manages users and groups in the same
-`Users.plist` and `Groups.plist`, writes password hashes in the same SHA-512
-format, and promotes and demotes with the same `Domain.plist` marker. An
-account created with either toolset is read by both, and a machine promoted
-by either is a server to both.
 
 ## See also
 

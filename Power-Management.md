@@ -91,7 +91,7 @@ battery.
 **Then the rest of the client side.** `IOPowerSources`, so software can ask
 about the battery; `IORegisterForSystemPower`, so software can be told the
 machine is about to sleep and object; and power state published into the system
-configuration store, which is how Gershwin will show a battery meter.
+configuration store.
 
 Once the assertion engine lands, `caffeinate` starts working with no change to
 the command itself. That is the point of the ordering.

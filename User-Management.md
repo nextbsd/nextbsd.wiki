@@ -59,7 +59,7 @@ it**. `adduser` runs it once the record is written, and `/etc/pam.d/login` and
 run `pam_launchd`, which moves each login into the user's per-user launchd; see
 [Service Management with launchd](Service-Management-with-launchd#per-user-launchd-and-sessions)), so by hand it is for
 the cases those miss: a plist restored or copied from another machine, or an
-account written by something other than `adduser`, such as Gershwin's `dscli`.
+account written by something other than `adduser`.
 An existing home is left alone.
 
 ```sh
@@ -76,10 +76,8 @@ mount. A uid of 999 or below is skipped whatever its home field says, so
 `/root`, `/var/empty` and `/nonexistent` stay as they are.
 
 It used to copy `/System/Library/User Template` into the new home, nine
-folders and a `.zshrc`. That tree is gone. Gershwin's Workspace creates the
-standard folders at startup, so a second set shipped here only produced two of
-some and none of others, and `/etc/zprofile` and the global zshrc mean an
-account needs no dot files of its own.
+folders and a `.zshrc`. That tree is gone. `/etc/zprofile` and the global
+zshrc mean an account needs no dot files of its own.
 
 ### The administrator account
 
