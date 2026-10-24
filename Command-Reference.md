@@ -139,7 +139,7 @@ Apple's `scutil`, which reads and writes `configd`'s dynamic store and the
 system preferences.
 
 ```sh
-sudo scutil --set ComputerName nextbsd     # name the machine; takes effect immediately
+sudo scutil --set ComputerName nextbsd     # name the machine; reboot to apply it
 scutil --get HostName                      # also ComputerName, LocalHostName
 scutil -w State:/Network/Global/IPv4 -t 30 # wait up to 30 s for a primary interface
 echo 'show State:/Network/Global/IPv4' | scutil   # read one dynamic-store key
