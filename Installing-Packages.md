@@ -18,6 +18,19 @@ enabled, so `pkg` works the moment you boot:
 NextBSD's own configuration lives in `/private/etc`, like the rest of the system's
 configuration. Repositories you add yourself go in `/usr/local/etc/pkg/repos/`.
 
+> **The FreeBSD repository is temporary.** It ships for now so third-party software
+> installs out of the box, but it will be dropped from the images in the future.
+> After that, add it yourself if you want FreeBSD packages, as
+> `/usr/local/etc/pkg/repos/FreeBSD.conf`:
+>
+> ```
+> FreeBSD: {
+>   url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest",
+>   mirror_type: "srv",
+>   enabled: yes
+> }
+> ```
+
 The NextBSD repository points at the continuous release for the machine's
 architecture (`continuous-${MACHINE}`), so it tracks whatever was published most
 recently.
