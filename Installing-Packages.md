@@ -83,8 +83,9 @@ the ones you want by name.
 
 | Package | What it gives you | Also installs | Size (amd64) |
 |---|---|---|--:|
-| `NextBSD-xlibre` | The X server (XLibre 25.1.9), drivers and tools | displayserver-support, xlibs, mesa | 10 MB |
-| `NextBSD-mesa` | OpenGL (Mesa, libglvnd, GLU) | displayserver-support, xlibs | 83 MB |
+| `NextBSD-xlibre` | The X server (XLibre 25.1.9), drivers and tools | displayserver-support, xlibs, mesa, mesa-x11 | 10 MB |
+| `NextBSD-mesa` | OpenGL, EGL and GBM without X (Mesa, libglvnd, GLU) | displayserver-support | 94 MB |
+| `NextBSD-mesa-x11` | Mesa's X parts: GLX, `libGL` and the X11 EGL platform | mesa, xlibs | 2 MB |
 | `NextBSD-xlibs` | X client libraries (libX11, libxcb, ...) | displayserver-support | 14 MB |
 | `NextBSD-displayserver-support` | Libraries shared by display servers: libdrm, freetype, fontconfig, libxkbcommon, libinput | — | 11 MB |
 | `NextBSD-gnustep-support` | Libraries GNUstep needs: image formats, GnuTLS, cairo, sound, SQLite, FFmpeg | displayserver-support, xlibs | 30 MB |
