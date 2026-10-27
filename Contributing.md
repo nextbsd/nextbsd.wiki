@@ -94,7 +94,8 @@ cross-repo dispatch steps that forks can never reach.
 | Repository | What a fork PR runs |
 |---|---|
 | **nextbsd-kernel** | Kernel build on amd64 and arm64, assembles a disk image from the sibling `continuous` artifacts, then boots it under KVM |
-| **nextbsd-kernel-extensions** | Module build, drm-kmod build, graphics personality self-test, kext smoke test |
+| **nextbsd-kernel-extensions-graphics** | Module build, drm-kmod build, graphics personality self-test, kext smoke test |
+| **nextbsd-kernel-extensions-nvidia** | NVIDIA kext build, NVIDIA personality self-test |
 | **nextbsd-userland** | Cross-build of the Darwin layer on both arches |
 | **nextbsd** | Image and ISO build, then `img-test` and `iso-test` |
 | **nextbsd-pkg** | Package assembly |

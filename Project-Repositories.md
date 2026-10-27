@@ -22,7 +22,8 @@ toolchain → nextbsd-freebsd-compat (base) ─┐
 |---|---|
 | **[nextbsd](https://github.com/nextbsd/nextbsd)** | Assembles the bootable image and ISO. Start here — its README and `PORTING.md` are the best overview. |
 | **[nextbsd-kernel](https://github.com/nextbsd/nextbsd-kernel)** | The kernel, as patches plus an overlay on FreeBSD. The FreeBSD tree is never forked in place. Kernel config lives in `config/NEXTBSD`. |
-| **[nextbsd-kernel-extensions](https://github.com/nextbsd/nextbsd-kernel-extensions)** | Driver kexts, KPI-matched to the kernel. |
+| **[nextbsd-kernel-extensions-graphics](https://github.com/nextbsd/nextbsd-kernel-extensions-graphics)** | Graphics kexts (drm-kmod), plus IntelWiFi and IntelEthernet for now, KPI-matched to the kernel. |
+| **[nextbsd-kernel-extensions-nvidia](https://github.com/nextbsd/nextbsd-kernel-extensions-nvidia)** | The NVIDIA kexts and their userland bundle (amd64). |
 | **[nextbsd-userland](https://github.com/nextbsd/nextbsd-userland)** | The Darwin system layer — Mach, launchd, configd, CoreFoundation, IOKit and their daemons. Also the installer. |
 | **[nextbsd-freebsd-compat](https://github.com/nextbsd/nextbsd-freebsd-compat)** | The curated FreeBSD-source base userland, built from a srclist. |
 | **[nextbsd-pkg](https://github.com/nextbsd/nextbsd-pkg)** | Turns the above artifacts into `pkg(8)` packages and publishes a flat repo. |

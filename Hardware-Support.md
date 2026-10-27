@@ -208,4 +208,4 @@ Worth knowing before you plan around any of this:
 
 - **[Command Reference](Command-Reference)** — `kextstat`, `kextload`, `ioreg`
 - **[Filesystem Layout](Filesystem-Layout)** — why `/boot/kernel` is empty
-- **[Project Repositories](Project-Repositories)** — [nextbsd-kernel-extensions](https://github.com/nextbsd/nextbsd-kernel-extensions) builds all of the above
+- **[Project Repositories](Project-Repositories)** — [nextbsd-kernel-extensions-graphics](https://github.com/nextbsd/nextbsd-kernel-extensions-graphics) and [nextbsd-kernel-extensions-nvidia](https://github.com/nextbsd/nextbsd-kernel-extensions-nvidia) build all of the above
