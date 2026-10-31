@@ -1,6 +1,9 @@
 ### Using the Live ISO's from Gershwin Desktop recommended
 
-https://github.com/gershwin-desktop/gershwin-desktop/tags
+Updated 10-30-2026
+
+https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc (more stable)
+https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-dev (more work in progress features, includes Software Update.app)
 
 ARM64 ISO's and image for RPI5 will come in the future.  
 
