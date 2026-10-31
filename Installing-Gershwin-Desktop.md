@@ -41,6 +41,8 @@ reboot
 
 To use the more cutting edge development branches which may have more issues:
 
+* Note DBUS can be installed like above but it is being replaced by minibus + native distributed objects in dev
+
 ```
 pkg update
 pkg install -y xlibre git
@@ -53,7 +55,6 @@ cd /System/Library/LaunchDaemons/
 REPO=https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main
 BASE=$REPO/targets/nextbsd/overlays/System/Library/LaunchDaemons
 fetch $BASE/org.gnustep.gdomap.plist
-fetch $BASE/org.freedesktop.dbus-system.plist
 fetch $BASE/io.github.gershwin-desktop.dshelper.plist
 fetch $BASE/io.github.gershwin-desktop.loginwindow.plist
 reboot
