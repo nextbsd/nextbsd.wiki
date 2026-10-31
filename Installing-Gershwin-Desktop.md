@@ -5,6 +5,8 @@ Updated 10-30-2026
 https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc (more stable)
 https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-dev (more work in progress features, includes Software Update.app)
 
+* Note the default login is admin with no password
+
 ARM64 ISO's and image for RPI5 will come in the future.  
 
 The nextbsd-rc images are kept more stable, nextbsd-dev is built from more current work in progress development branches of what is coming next before it is pushed to stable.
