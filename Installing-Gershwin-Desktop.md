@@ -29,7 +29,6 @@ git clone https://github.com/gershwin-desktop/gershwin-developer.git /Developer
 /Developer/Library/Scripts/checkout.sh
 cd /Developer && make install
 . /System/Library/Makefiles/GNUstep.sh
-dscli init
 cd /System/Library/LaunchDaemons/
 REPO=https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main
 BASE=$REPO/targets/nextbsd/overlays/System/Library/LaunchDaemons
@@ -50,7 +49,6 @@ git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Dev
 BRANCH=dev /Developer/Library/Scripts/checkout.sh
 cd /Developer && make install
 . /System/Library/Makefiles/GNUstep.sh
-dscli init
 cd /System/Library/LaunchDaemons/
 REPO=https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main
 BASE=$REPO/targets/nextbsd/overlays/System/Library/LaunchDaemons
