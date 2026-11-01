@@ -25,9 +25,6 @@ One file describes one service. The filename is yours to choose; only the
 `.plist` extension matters. See **[Filesystem Layout](Filesystem-Layout)** for
 why this is `/Local/Library` rather than `/Library`.
 
-If you have used Avahi on Linux, this is the same idea as
-`/etc/avahi/services`.
-
 ## The keys
 
 The file is an XML property list with a dictionary at the top level.
@@ -195,7 +192,7 @@ accepts that key but nothing acts on it yet, and its `sshd` runs standalone
 rather than socket-activated
 ([nextbsd#164](https://github.com/nextbsd/nextbsd/issues/164)). Static
 service files are the supported mechanism today, and they were added for
-`dscli promote`, which has to announce a directory server and then exit
+`dspromote`, which has to announce a directory server and then exit
 ([nextbsd-userland#250](https://github.com/nextbsd/nextbsd-userland/issues/250)).
 
 ## See also

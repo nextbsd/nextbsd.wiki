@@ -68,6 +68,11 @@ kextunload /System/Library/Extensions/Foo.kext
 > Darwin's shape. The `kld*(2)` *syscalls* remain, so anything linking against
 > them still works — only the CLI front-ends were retired. If a tutorial tells
 > you to run `kldstat`, run `kextstat` instead.
+>
+> A program that calls `kldload("foo.ko")` for a module that is compiled into
+> the kernel, or already loaded from a kext, gets `EEXIST`, as it would on
+> FreeBSD once the module is loaded. Programs that treat `EEXIST` as success
+> work unchanged.
 
 `kextd(8)` is the daemon behind these, started by launchd at boot.
 
@@ -221,6 +226,16 @@ the image name and `/etc/os-release`, so those three always agree. It takes no
 options, and it doesn't change when `pkg upgrade` installs a newer kernel or
 userland: use `uname -v` and `pkg info` for those.
 
+### `sw_vers(1)` — the OS version
+
+Darwin's `sw_vers`, reading `/System/Library/CoreServices/SystemVersion.plist`.
+
+```sh
+sw_vers                   # ProductName, ProductVersion and BuildVersion
+sw_vers -productVersion   # 27.0.0, the same as uname -r
+sw_vers -buildVersion     # the build number of the installed NextBSD-everything package
+```
+
 ### `hostname(1)` — the machine's name
 
 ```sh
@@ -250,16 +265,60 @@ NextBSD onto a disk — see **[Installing NextBSD](Installing-NextBSD)**.
 
 ### `diskarbitrationd(8)`
 
-Darwin's disk-arbitration daemon. It enumerates storage through FreeBSD's
-`libgeom`, and learns about disks appearing and disappearing by subscribing to
-the in-kernel IOKit registry over `/dev/ioregistry` — the same notification path
-`ioreg` browses, not `devd`. It runs from launchd; there is no user-facing CLI
-for it yet.
+Darwin's disk-arbitration daemon, started by launchd. It hears about disks from
+the in-kernel IOKit registry, probes them, and mounts FAT, UFS, ISO 9660 and UDF
+volumes on `/Volumes/<label>`. `/etc/fstab` changes how a volume mounts, and the
+console user owns removable media. Programs talk to it through
+`libDiskArbitration`. It logs to `/var/log/diskarbitrationd.stderr`.
+
+There is **no `diskutil`**: use `mount`, `umount`, `gpart` and `newfs`. See
+**[Disks and Removable Media](Disks-and-Removable-Media)**.
+
+### `consoleuser(8)` — record the console user
+
+Writes the `State:/Users/ConsoleUser` key in `configd`, which
+`diskarbitrationd` uses to decide who owns removable media. The graphical login
+program runs it at login and logout; on a console or SSH-only machine an admin
+can run it by hand.
+
+```sh
+sudo /usr/libexec/consoleuser set alice   # alice is the console user
+/usr/libexec/consoleuser show             # alice uid=1001 gid=1001 sessions=1, or none
+sudo /usr/libexec/consoleuser clear       # nobody: unmounts and ejects alice's media
+```
 
 ### `cpdup(1)`
 
 A fast filesystem cloner. The installer uses it internally to copy the running
 system onto the target disk, and it is available for general use.
+
+---
+
+## Memory
+
+### `swapd(8)` — swap files
+
+NextBSD's form of Darwin's `dynamic_pager`, run by launchd as
+`org.nextbsd.swapd`. It adds swap files in `/private/var/vm` when free swap runs
+low and removes them when it is no longer needed. It logs to
+`/var/log/swapd.stderr`. See
+**[Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)**.
+
+```sh
+swapinfo -h           # the swap files in use
+```
+
+### `vm_stat` — memory statistics
+
+Darwin's `vm_stat`, reading FreeBSD's VM counters. The output has Darwin's
+format and row names, so scripts that parse it keep working. The
+`speculative`, `throttled` and `purgeable` rows always read 0, because FreeBSD
+has no such queues. There is no man page.
+
+```sh
+vm_stat               # once
+vm_stat -c 5 1        # five times, one second apart
+```
 
 ---
 
@@ -277,9 +336,9 @@ that speaks Mach IPC directly.
 
 | Section | Pages |
 |---|---|
-| **1** — commands | `launchctl`, `syslog`, `notifyutil`, `dns-sd`, `cpdup`, `mig`, `migcom` |
+| **1** — commands | `launchctl`, `syslog`, `notifyutil`, `dns-sd`, `sw_vers`, `cpdup`, `mig`, `migcom` |
 | **3** — library | `notify`, `asl`, `syslog`, the `dispatch_*` family |
-| **5** — file formats | `launchd.plist`, `asl.conf`, `syslog.conf`, `newsyslog.conf`, `nss_mdns.conf` |
-| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `libnss_mdns` |
+| **5** — file formats | `launchd.plist`, `asl.conf`, `syslog.conf`, `newsyslog.conf`, `nss_mdns.conf`, `fstab` |
+| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `consoleuser`, `swapd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `libnss_mdns` |
 
 `man -k <topic>` searches all of them.

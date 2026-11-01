@@ -20,8 +20,10 @@ www.nextbsd.org
 - [Setting the Hostname](Setting-the-Hostname)
 - [Advertising Services with Bonjour](Advertising-Services-with-Bonjour)
 - [Hardware Support](Hardware-Support)
+- [Disks and Removable Media](Disks-and-Removable-Media)
 - [Wireless Networking](Wireless-Networking)
 - [Power Management](Power-Management)
+- [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)
 - [Filesystem Layout](Filesystem-Layout)
 
 ### Understanding it

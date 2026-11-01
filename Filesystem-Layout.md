@@ -36,6 +36,13 @@ If you are porting instructions written for macOS, the mechanical translation is
 | `/private/var/log/com.apple.launchd.peruser.<uid>/` | per-user launchd | Each per-user launchd's own logs |
 | `/System/Library/Extensions/` | `kextd`, `kextload` | Kernel extensions (drivers) |
 | `/dev/ioregistry` | `ioreg`, `libIOKit` | The in-kernel IOKit registry |
+| `/Volumes/` | `launchctl`, `diskarbitrationd` | Mount points for disks and removable media. Created at boot by `launchctl` (`root:wheel`, `0755`), managed by `diskarbitrationd`, which makes and removes the mount points inside. See [Disks and Removable Media](Disks-and-Removable-Media) |
+| `/System/Library/Filesystems/<name>.fs/` | `diskarbitrationd` | One bundle per filesystem it recognises: `msdos`, `ufs`, `cd9660`, `udf`, `exfat`, `ntfs` |
+| `/usr/libexec/fsutil` | `diskarbitrationd` | The probe helper each bundle's `<name>.util` links to |
+| `/Local/Library/Preferences/SystemConfiguration/autodiskmount.plist` | `diskarbitrationd` | Automount and trust preferences |
+| `/var/log/diskarbitrationd.stderr` | `diskarbitrationd` | Its log: `DA-PROBE`, `DA-MOUNT`, `DA-FSTAB`, `DA-CONSOLE` lines |
+| `/private/var/vm/` | `swapd`, `dumpon` | Swap files (`swapfile<N>`) and, if you set one up, the crash-dump file. See [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps) |
+| `/var/log/swapd.stderr` | `swapd` | Its log: `SWAPD-*` lines |
 | `/boot/kernel/kernel` | loader | The kernel |
 | `/etc/os-release` | anything asking what OS this is | Name and build stamp |
 | `/bin/nextbsd-version` | you | Prints the image build stamp |
@@ -56,9 +63,10 @@ Two consequences worth knowing:
 ## Standard BSD paths
 
 Everything you expect from a BSD is still where it should be — `/etc`, `/usr`,
-`/var`, `/usr/local` for locally installed software, `/home` for users. The
-four-domain model sits alongside the traditional hierarchy rather than replacing
-it.
+`/var`, `/usr/local` for locally installed software. Home directories are
+`/Local/Users/<name>`, or `/Network/Users/<name>` for accounts from a directory
+server. The four-domain model sits alongside the traditional hierarchy rather
+than replacing it.
 
 NextBSD's packages are base packages, so `pkg` installs them under `/usr` and
 `/usr/X11`, not `/usr/local`. `/usr/local` is left for software you build or add

@@ -134,6 +134,15 @@ chipsets — a laptop could boot with its Ethernet and Wi-Fi both present and
 neither driver loaded, while qemu worked fine and CI stayed green. The present
 scan is authoritative: it looks at what is actually on the bus.
 
+### Storage layers load from the disk
+
+The GEOM layers that FreeBSD loads with `geom_eli_load="YES"` and the like are
+kexts too: `GeomEli`, `GeomMirror`, `GeomStripe`, `GeomConcat` and
+`GeomMultipath`. Their personalities match the metadata a disk carries rather
+than a PCI ID, so when a disk with `geli` or `gmirror` metadata appears, the
+matching layer loads by itself. See
+**[Disks and Removable Media](Disks-and-Removable-Media#encrypted-and-mirrored-disks)**.
+
 ### Graphics work the same way
 
 This is worth stating separately, because on FreeBSD graphics is the one driver

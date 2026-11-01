@@ -35,10 +35,23 @@ Put your own services in `/Local/Library/LaunchDaemons/`. See
 | `com.apple.mDNSResponder.plist` | Bonjour / DNS-SD |
 | `com.apple.hostnamed.plist` | Hostname management |
 | `com.apple.kextd.plist` | Kernel extension daemon |
-| `com.apple.DiskArbitration.plist` | Disk arbitration |
+| `com.apple.DiskArbitration.plist` | `diskarbitrationd` — mounts disks and removable media on `/Volumes`. See [Disks and Removable Media](Disks-and-Removable-Media) |
 | `com.openssh.sshd.plist` | OpenSSH server |
 | `org.nextbsd.wland.plist` | Wireless daemon |
 | `org.nextbsd.getty.plist` | The login prompt: on the serial console if the system booted with one, otherwise on `ttyv0` |
+| `org.nextbsd.swapd.plist` | `swapd` — swap files in `/private/var/vm`. See [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps) |
+
+These also ship, but are **disabled** (`Disabled` is true in the plist), so they
+don't start and don't appear in `launchctl list` until something enables them:
+
+| Plist | Service | Enabled by |
+|---|---|---|
+| `org.nextbsd.autofsd.plist` | Loads the AutoFS kext and starts `automountd` | you, with `launchctl load -w` |
+| `org.nextbsd.automountd.plist` | `automountd`, the automounter; started by `autofsd`, not at boot | `autofsd` |
+| `org.nextbsd.rpcbind.plist` | `rpcbind`, for NFS | `dspromote`; see [Directory Services](Directory-Services) |
+| `org.nextbsd.mountd.plist` | `mountd`, serving `/etc/exports` | `dspromote` |
+| `org.nextbsd.nfsd.plist` | `nfsd`, the NFS server | `dspromote` |
+| `org.nextbsd.ntpd.plist` | `ntpd`, time sync | you, with `launchctl load -w` |
 
 ## Everyday commands
 
@@ -108,6 +121,7 @@ PID     Status  Label
 39      -       com.apple.syslogd
 40      -       com.openssh.sshd
 41      -       org.nextbsd.getty
+43      -       org.nextbsd.swapd
 42      -       org.nextbsd.wland
 -       0       com.apple.launchctl.System
 ```

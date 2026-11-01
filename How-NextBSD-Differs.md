@@ -17,6 +17,9 @@ from Darwin instead.
 | `ifconfig_*` and `defaultrouter` in `rc.conf` | **Network services** in `preferences.plist`, or `ipconfig set` for the running system |
 | Link and address changes through the routing socket | **Darwin kernel events** on a `PF_SYSTEM` socket, plus `com.apple.system.config.network_change` on the notification bus |
 | `mdnsd`, if installed | **Darwin's `mDNSResponder`** with the full client API |
+| Removable media mounted by hand on `/mnt` or `/media`, or by an automounter you set up | **`diskarbitrationd`** mounts them on `/Volumes/<label>` as they appear, owned by the console user; `/etc/fstab` is policy for it. See [Disks and Removable Media](Disks-and-Removable-Media) |
+| A swap partition listed in `/etc/fstab` | **Swap files** in `/private/var/vm`, added and removed by `swapd` as needed. See [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps) |
+| `dumpdev` in `rc.conf`, usually the swap partition | **`dumpon` to a preallocated file**, `/private/var/vm/kernelcore`; off by default |
 | Nothing equivalent | **`configd`** and `SCDynamicStore` — the system-wide key/value store Darwin daemons expect, inspected with `scutil` |
 | Nothing equivalent | **Mach IPC** in-kernel, with `libsystem_kernel`, `libdispatch`, `libxpc`, `liblaunch` and `libCoreFoundation` in userland |
 | `uname -s` names the upstream BSD | `uname -s` is **`NextBSD`**, `uname -r` is **27.0.0**, and `nextbsd-version` reports the image's build stamp |
@@ -65,6 +68,9 @@ instead.
    | syslogd + ASL  |   notifyd      | mDNSResponder |   configd     |
    | ASL log store  | event pub/sub  | Bonjour/DNS-SD| SCDynamicStore|
    +----------------+----------------+---------------+---------------+
+   |diskarbitrationd|     swapd      |               |
+   | disks, /Volumes|   swap files   |               |
+   +----------------+----------------+               |
                                                      |
                                                      | publishes to
                                                      v

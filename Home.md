@@ -35,7 +35,9 @@ If you have ten minutes and a spare VM, start with **[Getting Started](Getting-S
 | **[Network Configuration](Network-Configuration)** | DHCP, static addresses, IPv6 and DNS with `ipconfig` and `scutil`. |
 | **[Setting the Hostname](Setting-the-Hostname)** | Name the machine with `scutil --set`. |
 | **[Hardware Support](Hardware-Support)** | Graphics and network kexts, and where Bluetooth stands. |
+| **[Disks and Removable Media](Disks-and-Removable-Media)** | What mounts on `/Volumes`, `/etc/fstab` as policy, and the console user. |
 | **[Wireless Networking](Wireless-Networking)** | Scanning, joining and troubleshooting Wi-Fi with `wlan`. |
+| **[Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)** | Swap files managed by `swapd`, encrypted swap, and saving kernel crash dumps. |
 | **[Filesystem Layout](Filesystem-Layout)** | The four-domain model, and where things actually live. |
 
 ## Understanding the design

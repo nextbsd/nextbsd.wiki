@@ -36,14 +36,20 @@ install media before powering back on — otherwise you boot the installer again
 
 Worth knowing, because it explains why the install is unusually forgiving:
 
-The installer **clones the running system** onto the target with `cpdup`, then
-labels the target UFS filesystem `ROOTFS`. Both the shipped `/etc/fstab` (which
-refers to `ufs/ROOTFS`) and the kernel's built-in root path
-(`ufs:/dev/ufs/ROOTFS`) resolve through that label rather than a device node.
+The installer **clones the running system** onto the target with `cpdup`, onto
+a UFS filesystem labelled `NEXTBSD`. It then sets
+`vfs.root.mountfrom="ufs:/dev/ufs/NEXTBSD"` in the target's `/boot/loader.conf`,
+so the kernel finds its root by that label rather than by a device node. No
+`/etc/fstab` is needed for the root filesystem, and none ships. The label is
+deliberately not the install media's `ROOTFS`, so the installed system never
+mounts the media by mistake.
 
 So the install is **disk-path agnostic** — `ada0`, `nvd0` and `vtbd0` all work
 with no edits, and moving the disk to a different controller does not break
 booting.
+
+There is **no swap partition**. Swap is files in `/private/var/vm`, added as
+needed at run time; see [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps).
 
 The dangerous work — partitioning, `newfs`, the clone, boot code and ESP setup —
 lives in auditable `/bin/sh` scripts that the UI runs and monitors, not in the
