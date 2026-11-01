@@ -13,4 +13,4 @@ The nextbsd-rc images are kept more stable, nextbsd-dev is built from more curre
 
 After logging in as admin, with no password, you can navigate to /System/Applications/Utiltiies to use the Installation Assistant to install.
 
-* Manual instructions will return when Gershwin's build system has been updated to work with new base packages.
+* Manual instructions will return when Gershwin's build system has been updated to work with NextBSD's new base packages for clang, display server, etc.
