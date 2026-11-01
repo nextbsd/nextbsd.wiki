@@ -5,6 +5,37 @@ You drive it with **`wlan(8)`**, and you do not run `wland` by hand.
 and issues MIG RPCs. It links neither CoreFoundation nor SystemConfiguration,
 and it is the supported way to drive WLAN.
 
+## How `wland` finds your radio
+
+`wland` doesn't search for Wi-Fi hardware. It waits to be told about it,
+the way `airportd` reacts to IO80211 family objects on macOS:
+
+1. At boot, kextd loads the 802.11 stack (`Wlan.kext`) and the driver kext for
+   your card when IOKit matches the hardware.
+2. When the driver registers its radio with the 802.11 stack, the stack publishes
+   an **`IO80211Controller`** entry in the IOKit registry. The entry is named after
+   the radio (for example `iwlwifi0`), sits under `IOResources`, and carries the
+   device, driver and MAC address as properties. It's published only once the
+   driver has finished attaching, which for drivers like iwlwifi means after the
+   firmware has loaded, so the radio is ready to use.
+3. `wland` holds IOKit matching notifications for `IO80211Controller`. When an
+   entry appears, it creates the `wlan` interface, starts `wpa_supplicant` and
+   autojoins known networks. When the entry goes away (the kext is unloaded or a
+   USB adapter is unplugged), it shuts that interface down cleanly: it stops
+   `wpa_supplicant` and clears the interface's AirPort state in `configd`.
+
+To see which radios the system knows about:
+
+```sh
+ioreg -l -c IO80211Controller
+```
+
+So it doesn't matter whether launchd starts `wland` before or after the Wi-Fi
+kexts load. **With no Wi-Fi hardware, no `IO80211Controller` entry is ever
+published,** so `wland` sits in its run loop doing nothing: no polling, no CPU
+use, one line in its log. Plugging in a supported USB adapter later brings it
+up without restarting anything.
+
 ## Joining a network
 
 ```sh
@@ -84,7 +115,7 @@ or a 4-way handshake would be rude. Watch progress with `wlan status`.
 | Message | Means |
 |---|---|
 | `cannot reach org.nextbsd.wlan` | `wland` is not running. Check `launchctl list \| grep wland` and `/var/log/wland.stderr`. |
-| `no WLAN interfaces` | No 802.11 radio was found, so no VAP was cloned. Check `sysctl net.wlan.devices` — if empty, the driver did not attach, or on arm64 net80211 is not in the kernel at all. |
+| `no WLAN interfaces` | No radio has registered with the 802.11 stack (no `IO80211Controller` entry), so `wland` has nothing to manage. Check `sysctl net.wlan.devices` and `kextstat`: if they're empty, no driver attached to your card. |
 | `wpa_supplicant is not reachable` | The interface exists but its `wpa_supplicant` died or never started. `/var/log/wland.stderr` will say why. |
 
 The log is at **`/var/log/wland.stderr`** and is the first place to look for any
@@ -95,8 +126,9 @@ of these. To see what `wland` has told the rest of the system, including the
 echo 'show State:/Network/Interface/wlan0/AirPort' | scutil
 ```
 
-Driver support matters here too: on amd64, Intel wireless arrives as
-`IntelWiFi.kext` — see **[Hardware Support](Hardware-Support)**. If `kextstat`
+Driver support matters here too: Intel wireless arrives as
+`IntelIwlwifi.kext`, which carries its own firmware. See
+**[Hardware Support](Hardware-Support)**. If `kextstat`
 does not show a driver bound to your card, `wland` has no radio to manage.
 
 ## Files
