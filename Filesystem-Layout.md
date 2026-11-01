@@ -38,7 +38,7 @@ If you are porting instructions written for macOS, the mechanical translation is
 | `/dev/ioregistry` | `ioreg`, `libIOKit` | The in-kernel IOKit registry |
 | `/boot/kernel/kernel` | loader | The kernel |
 | `/etc/os-release` | anything asking what OS this is | Name and build stamp |
-| `/bin/nextbsd-version` | you | Build version reporting |
+| `/bin/nextbsd-version` | you | Prints the image build stamp |
 
 ## A note on `/boot/kernel`
 
@@ -56,11 +56,13 @@ Two consequences worth knowing:
 ## Standard BSD paths
 
 Everything you expect from a BSD is still where it should be — `/etc`, `/usr`,
-`/var`, `/usr/local` for packages, `/home` for users. The four-domain model sits
-alongside the traditional hierarchy rather than replacing it.
+`/var`, `/usr/local` for locally installed software, `/home` for users. The
+four-domain model sits alongside the traditional hierarchy rather than replacing
+it.
 
-Package-installed software from `pkg` lands under `/usr/local` exactly as it does
-on FreeBSD.
+NextBSD's packages are base packages, so `pkg` installs them under `/usr` and
+`/usr/X11`, not `/usr/local`. `/usr/local` is left for software you build or add
+yourself. See [Installing Packages](Installing-Packages).
 
 ## See also
 

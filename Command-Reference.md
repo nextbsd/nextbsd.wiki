@@ -200,17 +200,26 @@ troubleshooting.
 
 ## System identity
 
-### `nextbsd-version` — build stamps
+### `uname(1)` and `nextbsd-version` — versions and build stamps
 
 ```sh
-nextbsd-version       # userland build version, e.g. 20260820-185023
-nextbsd-version -k    # installed kernel version
-nextbsd-version -r    # running kernel version (matches uname -r)
+uname -r              # kernel release: 27.0.0 (same as sysctl kern.osrelease)
+uname -v              # kernel build (same as sysctl kern.version)
+uname -K              # version number: 2700000 (same as sysctl kern.osreldate)
+uname -U              # version number userland was built for: 2700000
+pkg config ABI        # package ABI: NextBSD:27:amd64 or NextBSD:27:aarch64
+nextbsd-version       # image build stamp, e.g. NextBSD 20260820-185023
 ```
 
-Every build is stamped with one UTC timestamp shared by the image name,
-`/etc/os-release` and this command, so they always agree. Kernel and userland
-come from different repos and different build times, so their stamps differ.
+The kernel release, **27.0.0**, is the NextBSD version. `uname -v` prints
+`NextBSD Kernel Version 27.0.0: <date>; root:nextbsd-kernel-<commit>~<attempt>/RELEASE_<ARCH>`,
+which names the exact kernel build. The version number, **2700000**, is what C
+code sees as `__FreeBSD_version`.
+
+`nextbsd-version` prints the image's UTC build stamp. It's the same timestamp as
+the image name and `/etc/os-release`, so those three always agree. It takes no
+options, and it doesn't change when `pkg upgrade` installs a newer kernel or
+userland: use `uname -v` and `pkg info` for those.
 
 ### `hostname(1)` — the machine's name
 

@@ -65,7 +65,7 @@ These steps need root, so start a root shell first with `sudo -i`. The following
 ```sh
 sudo -i
 pkg update
-pkg install -y xlibre git
+pkg install -y NextBSD-xlibre NextBSD-toolchain   # NextBSD-toolchain provides git
 git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Developer
 /Developer/Library/Scripts/bootstrap.sh
 BRANCH=dev /Developer/Library/Scripts/checkout.sh

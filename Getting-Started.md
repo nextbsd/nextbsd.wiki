@@ -106,15 +106,20 @@ type `boot -v` at the loader prompt instead.
 
 ```sh
 uname -a            # ostype reads NextBSD, not FreeBSD
-nextbsd-version     # userland build stamp, e.g. 20260820-185023
-nextbsd-version -k  # the installed kernel's version
-nextbsd-version -r  # the running kernel's version (same as uname -r)
+uname -r            # the kernel release, 27.0.0
+uname -v            # the kernel's build: NextBSD Kernel Version 27.0.0: <date>; ...
+uname -K            # the version number, 2700000
+pkg config ABI      # the package ABI, NextBSD:27:amd64 (or NextBSD:27:aarch64)
+nextbsd-version     # the image's build stamp, e.g. NextBSD 20260820-185023
 cat /etc/os-release
 ```
 
-Userland and kernel are built in separate repositories at different times, so
-`nextbsd-version` and `-k` legitimately disagree. Showing that gap is precisely
-what the command is for.
+The kernel release, **27.0.0**, is the NextBSD version. `uname -v` adds which
+kernel build you are running, as
+`root:nextbsd-kernel-<commit>~<attempt>/RELEASE_<ARCH>`. `nextbsd-version` and
+`/etc/os-release` carry the UTC timestamp of the image you installed. The kernel
+and userland are built in separate repositories at different times, so that
+timestamp doesn't identify the kernel build.
 
 ## 5. Networking
 

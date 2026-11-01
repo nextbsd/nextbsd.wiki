@@ -19,16 +19,31 @@ from Darwin instead.
 | `mdnsd`, if installed | **Darwin's `mDNSResponder`** with the full client API |
 | Nothing equivalent | **`configd`** and `SCDynamicStore` — the system-wide key/value store Darwin daemons expect, inspected with `scutil` |
 | Nothing equivalent | **Mach IPC** in-kernel, with `libsystem_kernel`, `libdispatch`, `libxpc`, `liblaunch` and `libCoreFoundation` in userland |
-| `uname -s` names the upstream BSD | `uname -s` is **`NextBSD`**; `nextbsd-version` reports build stamps |
+| `uname -s` names the upstream BSD | `uname -s` is **`NextBSD`**, `uname -r` is **27.0.0**, and `nextbsd-version` reports the image's build stamp |
+| `pkg` installs the upstream BSD's packages | `pkg` installs **NextBSD's own packages**, ABI `NextBSD:27:<arch>`: the core OS and optional base packages |
+
+## Packages
+
+NextBSD has its own version, **27.0.0** (`uname -r`, version number 2700000), and
+its own package ABI, **`NextBSD:27:<arch>`**. `pkg` works, but NextBSD publishes
+only base packages: the `NextBSD-*` core OS and the optional base packages you
+install by name, such as `NextBSD-xlibre` and `NextBSD-toolchain`.
+
+FreeBSD's packages are built for `FreeBSD:15:<arch>` and **aren't supported**. The
+image doesn't configure FreeBSD's package repository. You can add it by hand, but
+nothing guarantees that FreeBSD packages keep working, and in future they may only
+run inside a jail or under `/compat/freebsd`. See
+[Installing Packages](Installing-Packages).
 
 ## What has not changed
 
-The kernel is FreeBSD-derived and ABI-compatible, so:
+The kernel is derived from FreeBSD, so:
 
-- **`pkg` works**, and FreeBSD packages install and run. See [Installing Packages](Installing-Packages).
 - **Standard tools are all present** — `ps`, `top`, `netstat`, `ifconfig`, `vi`, `sh`, `find`, `grep`.
 - **UFS, GEOM, jails, the network stack** and the rest of the kernel behave as FreeBSD does.
-- **Ports and third-party software** generally build without modification.
+- **Third-party source code** generally builds as it would on FreeBSD, with
+  `NextBSD-toolchain` installed. The compiler still targets `*-freebsd15.1`, but
+  `__FreeBSD_version` is 2700000, so code that checks it sees a newer FreeBSD.
 
 The POSIX command suites — `file_cmds`, `shell_cmds`, `text_cmds`, `adv_cmds`,
 `system_cmds` — deliberately come from **FreeBSD**, not Darwin. For generic POSIX

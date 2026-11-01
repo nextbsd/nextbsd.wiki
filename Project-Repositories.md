@@ -63,10 +63,22 @@ releng train.
 
 ## Versioning
 
-Every build is stamped with one UTC timestamp, `YYYYMMDD-HHMMSS`, computed once
-and shared by the image name, `/etc/os-release` and `nextbsd-version`. Kernel and
-userland build in separate repos at different times, so their stamps differ —
-which is exactly what `nextbsd-version -k` exists to show.
+NextBSD's version is the kernel release, **27.0.0** (`uname -r`). The matching
+version number, **2700000**, is `__FreeBSD_version`, `kern.osreldate` and
+`uname -K`, and NextBSD's packages are built for the package ABI
+**`NextBSD:27:<arch>`**. The compiler triple stays `*-freebsd15.1`.
+
+Kernel extensions are tied to the kernel's **ABI version**, 27.0, not to one exact
+kernel build. Each kext's `Info.plist` carries `NBSDKernelABIVersion`, and
+`kextload` and `kextd` load it only when that matches the running kernel's
+release. The ABI version is raised by hand (27.1.0, ...) when a kernel change
+needs every kext rebuilt.
+
+Each image is also stamped with one UTC timestamp, `YYYYMMDD-HHMMSS`, shared by
+the image name, `/etc/os-release` and `nextbsd-version`. The kernel and userland
+build in separate repos at different times, so the exact kernel build is in
+`uname -v` instead
+(`root:nextbsd-kernel-<commit>~<attempt>/RELEASE_<ARCH>`).
 
 ## Contributing
 

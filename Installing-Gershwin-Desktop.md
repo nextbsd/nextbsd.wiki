@@ -25,7 +25,7 @@ The following can be used to install Gershwin Desktop on the continuous image wi
 
 ```
 pkg update
-pkg install -y xlibre git
+pkg install -y NextBSD-xlibre NextBSD-toolchain   # NextBSD-toolchain provides git
 git clone https://github.com/gershwin-desktop/gershwin-developer.git /Developer
 /Developer/Library/Scripts/bootstrap.sh
 /Developer/Library/Scripts/checkout.sh
@@ -47,7 +47,7 @@ To use the more cutting edge development branches which may have more issues:
 
 ```
 pkg update
-pkg install -y xlibre git
+pkg install -y NextBSD-xlibre NextBSD-toolchain   # NextBSD-toolchain provides git
 git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Developer
 /Developer/Library/Scripts/bootstrap.sh
 BRANCH=dev /Developer/Library/Scripts/checkout.sh
