@@ -24,6 +24,7 @@ www.nextbsd.org
 - [Wireless Networking](Wireless-Networking)
 - [Power Management](Power-Management)
 - [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)
+- [Running Linux Applications](Running-Linux-Applications)
 - [Filesystem Layout](Filesystem-Layout)
 
 ### Understanding it

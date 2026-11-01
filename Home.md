@@ -38,6 +38,7 @@ If you have ten minutes and a spare VM, start with **[Getting Started](Getting-S
 | **[Disks and Removable Media](Disks-and-Removable-Media)** | What mounts on `/Volumes`, `/etc/fstab` as policy, and the console user. |
 | **[Wireless Networking](Wireless-Networking)** | Scanning, joining and troubleshooting Wi-Fi with `wlan`. |
 | **[Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)** | Swap files managed by `swapd`, encrypted swap, and saving kernel crash dumps. |
+| **[Running Linux Applications](Running-Linux-Applications)** | Build the Devuan root with `nextbsd-linux-bootstrap`, install with `apt`, run Chromium as your user. |
 | **[Filesystem Layout](Filesystem-Layout)** | The four-domain model, and where things actually live. |
 
 ## Understanding the design
