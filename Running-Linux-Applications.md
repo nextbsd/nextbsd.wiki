@@ -36,9 +36,7 @@ chroot /compat/linux apt-get install chromium
 ```
 
 The first package that pulls in `tzdata` asks for your time zone. Answer it, or
-set the zone first so it doesn't ask
-([nextbsd-userland#520](https://github.com/nextbsd/nextbsd-userland/issues/520)
-will do this automatically):
+set the zone first so it doesn't ask:
 
 ```sh
 ln -sf /usr/share/zoneinfo/America/Chicago /compat/linux/etc/localtime
