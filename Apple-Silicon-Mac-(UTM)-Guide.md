@@ -50,42 +50,6 @@ sudo nextbsd-installer
 
 * After the VM is powered down click CD/DVD and click clear to eject the media used for the install
 
-### Optionally installing Gershwin Desktop
-
-After installation the UTM VM console logs you in automatically as `admin`, or use this command to ssh remotely from your Mac
-
-```sh
-ssh admin@virt-10-0
-```
-
-In the case of multiple NextBSD VM's you can confirm the hostname by typing `hostname` in the UTM VM console.
-
-These steps need root, so start a root shell first with `sudo -i`. The following process will install the bleeding edge version of Gershwin Desktop from developer branches which is more useful for testing resolution change functionality and other new items.
-
-```sh
-sudo -i
-pkg update
-pkg install -y NextBSD-xlibre NextBSD-toolchain   # NextBSD-toolchain provides git
-git clone -b dev https://github.com/gershwin-desktop/gershwin-developer.git /Developer
-/Developer/Library/Scripts/bootstrap.sh
-BRANCH=dev /Developer/Library/Scripts/checkout.sh
-cd /Developer && make install
-. /System/Library/Makefiles/GNUstep.sh
-dscli init
-cd /System/Library/LaunchDaemons/
-REPO=https://raw.githubusercontent.com/gershwin-desktop/gershwin-desktop/main
-BASE=$REPO/targets/nextbsd/overlays/System/Library/LaunchDaemons
-fetch $BASE/org.gnustep.gdomap.plist
-fetch $BASE/org.freedesktop.dbus-system.plist
-fetch $BASE/io.github.gershwin-desktop.dshelper.plist
-fetch $BASE/io.github.gershwin-desktop.loginwindow.plist
-reboot
-```
-
-After the reboot is complete you can log in as `admin` with no password at the Gershwin login window.  Passwords can be set and users can be managed with `sudo dscli`.
-
-![Screenshot of the Gershwin desktop](https://github.com/user-attachments/assets/8b0bfe69-73cc-41af-8817-d343c47b35cd)
-
 ## Where next
 
 - [Command Reference](Command-Reference) — the Darwin-derived commands worth trying first
