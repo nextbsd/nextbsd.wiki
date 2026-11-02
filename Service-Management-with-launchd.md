@@ -38,6 +38,7 @@ Put your own services in `/Local/Library/LaunchDaemons/`. See
 | `com.apple.DiskArbitration.plist` | `diskarbitrationd` — mounts disks and removable media on `/Volumes`. See [Disks and Removable Media](Disks-and-Removable-Media) |
 | `com.openssh.sshd.plist` | OpenSSH server |
 | `org.nextbsd.wland.plist` | Wireless daemon |
+| `org.nextbsd.bluetoothd.plist` | `bluetoothd` — Bluetooth. See [Bluetooth](Bluetooth) |
 | `org.nextbsd.getty.plist` | The login prompt: on the serial console if the system booted with one, otherwise on `ttyv0` |
 | `org.nextbsd.swapd.plist` | `swapd` — swap files in `/private/var/vm`. See [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps) |
 

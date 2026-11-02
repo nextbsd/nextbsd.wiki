@@ -34,9 +34,10 @@ If you have ten minutes and a spare VM, start with **[Getting Started](Getting-S
 | **[Service Management with launchd](Service-Management-with-launchd)** | Starting, stopping and writing services as property lists. |
 | **[Network Configuration](Network-Configuration)** | DHCP, static addresses, IPv6 and DNS with `ipconfig` and `scutil`. |
 | **[Setting the Hostname](Setting-the-Hostname)** | Name the machine with `scutil --set`. |
-| **[Hardware Support](Hardware-Support)** | Graphics and network kexts, and where Bluetooth stands. |
+| **[Hardware Support](Hardware-Support)** | Graphics, network and Bluetooth controller kexts. |
 | **[Disks and Removable Media](Disks-and-Removable-Media)** | What mounts on `/Volumes`, `/etc/fstab` as policy, and the console user. |
 | **[Wireless Networking](Wireless-Networking)** | Scanning, joining and troubleshooting Wi-Fi with `wlan`. |
+| **[Bluetooth](Bluetooth)** | Pairing keyboards, mice and headphones with `bluetooth`, the headset microphone, and troubleshooting. |
 | **[Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)** | Swap files managed by `swapd`, encrypted swap, and saving kernel crash dumps. |
 | **[Running Linux Applications](Running-Linux-Applications)** | Build the Devuan root with `nextbsd-linux-bootstrap`, install with `apt`, run Chromium as your user. |
 | **[Filesystem Layout](Filesystem-Layout)** | The four-domain model, and where things actually live. |

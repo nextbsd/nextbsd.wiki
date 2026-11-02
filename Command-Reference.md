@@ -201,6 +201,23 @@ DHCP until the 4-way handshake finishes. See
 **[Wireless Networking](Wireless-Networking)** for that distinction and for
 troubleshooting.
 
+### `bluetooth(8)` — Bluetooth
+
+`bluetoothd(8)` owns Bluetooth and is started by launchd; `bluetooth` is how you
+talk to it.
+
+```sh
+bluetooth scan                       # nearby devices, Classic and LE
+bluetooth pair "desk keyboard"       # pair by name or address, and remember it
+bluetooth list                       # paired devices
+bluetooth status                     # controllers and connected devices
+bluetooth audio headphones hfp       # open a headset's microphone for a call
+bluetooth power off                  # and remember it
+```
+
+Paired devices reconnect on their own, before login. See
+**[Bluetooth](Bluetooth)** for pairing prompts, headphones and troubleshooting.
+
 ---
 
 ## System identity
@@ -339,6 +356,6 @@ that speaks Mach IPC directly.
 | **1** — commands | `launchctl`, `syslog`, `notifyutil`, `dns-sd`, `sw_vers`, `cpdup`, `mig`, `migcom` |
 | **3** — library | `notify`, `asl`, `syslog`, the `dispatch_*` family |
 | **5** — file formats | `launchd.plist`, `asl.conf`, `syslog.conf`, `newsyslog.conf`, `nss_mdns.conf`, `fstab` |
-| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `consoleuser`, `swapd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `libnss_mdns` |
+| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `consoleuser`, `swapd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `bluetooth`, `bluetoothd`, `libnss_mdns` |
 
 `man -k <topic>` searches all of them.

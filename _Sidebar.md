@@ -22,6 +22,7 @@ www.nextbsd.org
 - [Hardware Support](Hardware-Support)
 - [Disks and Removable Media](Disks-and-Removable-Media)
 - [Wireless Networking](Wireless-Networking)
+- [Bluetooth](Bluetooth)
 - [Power Management](Power-Management)
 - [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)
 - [Running Linux Applications](Running-Linux-Applications)
