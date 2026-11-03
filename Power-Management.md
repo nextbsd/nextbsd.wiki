@@ -346,15 +346,27 @@ means Apple's daemon, which does this job.
 
 ## Logs
 
+**`pmset -g log` is the power management history**, as on macOS. `powerd`
+records each start, sleep and wake, along with assertion activity. The records
+go into the ASL store `/var/log/powermanagement` and nowhere else, not the
+console and not the system log. Each sleep and the wake that follows it share
+the root domain's `SleepWakeUUID`, and pmset groups them under a `UUID:`
+heading. A sleep line shows the reason, the battery level and the power
+source, for example `Entering Sleep state due to 'Clamshell Sleep' Using Batt
+(Charge:84%)`, along with how long the machine slept. The wake after it says
+why the machine woke, for example `Wake from Normal Sleep [CDNVA] : due to
+EC.LidOpen (User)/User`. A software sleep also names the process that asked
+for it, as `'Software Sleep pid=1234'`.
+
 | Where | What |
 |---|---|
-| `/var/log/powerd.stderr` | `powerd`'s own log: each `Sleep:` with its reason, `Wake:` with the reason and type, `Scheduled wake:`, `Sleep cancelled`, the lid, and errors |
-| `pmset -g log` | The power management event log in the ASL store `/var/log/powermanagement`: assertion creations, releases and timeouts |
+| `pmset -g log` | Start, Sleep, Wake and Assertions records, from `/var/log/powermanagement` |
+| `/var/log/powerd.stderr` | `powerd`'s diagnostics: a short `Sleep:` and `Wake:` line for each cycle, `Scheduled wake:`, `Sleep cancelled`, the lid, and errors |
 | The kernel message buffer (`dmesg`) | Root-domain warnings: clients that didn't answer in time, RTC alarms that couldn't be set |
 
 ```sh
-tail -f /var/log/powerd.stderr
 pmset -g log
+tail -f /var/log/powerd.stderr
 ```
 
 ## Troubleshooting
@@ -418,8 +430,6 @@ The times of the last sleep and wake are `sysctl kern.sleeptime kern.waketime`.
   after 30 seconds with none.** Input sooner than that doesn't wake it.
 - **No battery health.** There is no condition, calibration or adapter wattage
   report.
-- **`pmset -g log` has assertion records only.** Sleeps and wakes are in
-  `/var/log/powerd.stderr`.
 - **No display dimming or brightness control.**
 
 Power management is tracked in the
