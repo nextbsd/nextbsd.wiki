@@ -157,14 +157,20 @@ sudo scutil --prefs                        # interactive editor for preferences.
 **[Network Configuration](Network-Configuration)**, which covers both the
 one-shot and the interactive `scutil --prefs` forms.
 
-### `caffeinate(8)` — keep the machine awake
+### `caffeinate(8)` and `pmset(1)` — power management
 
-Darwin's flags, unchanged. The assertions are not enforced yet, so see
-**[Power Management](Power-Management)** before relying on it.
+Darwin's flags, unchanged. `powerd` enforces the assertions and runs sleep,
+batteries and schedules.
 
 ```sh
 caffeinate -i make -j8         # no idle sleep while the build runs
+pmset -g batt                  # battery state
+pmset -g assertions            # who is keeping the machine awake
+sudo pmset sleepnow            # sleep now
 ```
+
+See **[Power Management](Power-Management)** for settings, schedules and the
+power button.
 
 ### `dns-sd(1)` — Bonjour / DNS-SD
 
@@ -353,9 +359,9 @@ that speaks Mach IPC directly.
 
 | Section | Pages |
 |---|---|
-| **1** — commands | `launchctl`, `syslog`, `notifyutil`, `dns-sd`, `sw_vers`, `cpdup`, `mig`, `migcom` |
+| **1** — commands | `launchctl`, `syslog`, `notifyutil`, `dns-sd`, `sw_vers`, `cpdup`, `mig`, `migcom`, `pmset` |
 | **3** — library | `notify`, `asl`, `syslog`, the `dispatch_*` family |
 | **5** — file formats | `launchd.plist`, `asl.conf`, `syslog.conf`, `newsyslog.conf`, `nss_mdns.conf`, `fstab` |
-| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `consoleuser`, `swapd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `bluetooth`, `bluetoothd`, `libnss_mdns` |
+| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `consoleuser`, `swapd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `bluetooth`, `bluetoothd`, `powerd`, `caffeinate`, `shutdown`, `reboot`, `libnss_mdns` |
 
 `man -k <topic>` searches all of them.
