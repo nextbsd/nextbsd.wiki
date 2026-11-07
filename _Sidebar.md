@@ -23,6 +23,7 @@ www.nextbsd.org
 - [Disks and Removable Media](Disks-and-Removable-Media)
 - [Wireless Networking](Wireless-Networking)
 - [Bluetooth](Bluetooth)
+- [Boot Screen](Boot-Screen)
 - [Power Management](Power-Management)
 - [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)
 - [Running Linux Applications](Running-Linux-Applications)
