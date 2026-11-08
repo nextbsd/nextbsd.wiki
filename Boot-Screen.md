@@ -16,7 +16,7 @@ How the splash ends depends on what you log in with:
 - **Login prompt (getty):** the splash clears to black and the `login:` prompt appears.
 - **Login window (Gershwin):** the login window takes the screen with the splash still on it. The cube and spinner disappear and the login panel appears on the same grey. Gershwin never shows a text console.
 
-A boot that stops before login keeps spinning, as a Mac does. To see where it stopped, boot verbose.
+A boot that stops before login keeps spinning, as a Mac does. To see where it stopped, boot verbose (hold Command-V).
 
 ## Choosing the style
 
@@ -33,7 +33,17 @@ The boot loader and its splash images are in the **`NextBSD-bootloader`** packag
 
 ## Booting verbose or single-user
 
-The splash has no key to leave it. To boot with text, set it before the boot:
+Hold a startup key from power-on until the screen changes, as on a Mac:
+
+| Key | Boot |
+|---|---|
+| Command-V (Windows-V on a PC keyboard), or V | Verbose |
+| Command-S (Windows-S), or S | Single-user |
+| Esc | Text boot loader, stopped at its `OK` prompt |
+
+The loader reads the keys once, when it starts. Once the splash is on screen, no key leaves it.
+
+To boot verbose or single-user every time, set it in `loader.conf.d`:
 
 ```sh
 # /boot/loader.conf.d/verbose.conf: delete the file to go back
