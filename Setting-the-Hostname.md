@@ -7,9 +7,9 @@ Mac:
 sudo scutil --set ComputerName nextbsd
 ```
 
-The new name is saved at once and lasts across reboots. **For now, reboot to
-put it into effect.** The running system, including `hostname` and the Bonjour
-`.local` name, keeps the old name until then ([nextbsd-userland#433](https://github.com/nextbsd/nextbsd-userland/issues/433)).
+The new name is saved at once, lasts across reboots, and takes effect straight
+away with no reboot: `hostname` and the Bonjour `<name>.local` name change at
+once.
 
 ## How the name is chosen
 
@@ -140,10 +140,11 @@ shape here and on a Mac. Only the directory differs
 
 **Your Bonjour name changes with it**, unless you have set `LocalHostName`
 separately. `hostnamed` publishes the new name to `mDNSResponder` as well, so
-after the reboot the machine stops answering to `oldname.local` and answers to
-`nextbsd.local` instead. If you are working over
-SSH, reconnect after the reboot with `ssh admin@nextbsd.local`. The old name
-no longer resolves.
+the machine stops answering to `oldname.local` and answers to `nextbsd.local`
+straight away. Services registered with the default name, such as
+`dns-sd -R "" …`, follow the new name. Other machines drop the old `.local` name
+within about two minutes, as their cached copy expires. For a new SSH connection,
+use `ssh admin@nextbsd.local`.
 
 **The configured name is in place from early in boot.** The boot-time hostname
 reads your preferences file, so the console getty banner and anything else that

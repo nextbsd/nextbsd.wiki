@@ -121,22 +121,28 @@ configured, and tells it to change.
 ipconfig getifaddr em0                     # IP address of one interface
 ipconfig getoption em0 router              # one DHCP option: router, domain_name_server, lease_time, ...
 ipconfig getoption "" domain_name_server   # "" means the primary interface
+ipconfig getpacket em0                     # the DHCP reply the lease came from
+ipconfig getv6packet em0                   # the last DHCPv6 reply
+ipconfig getdhcpduid                       # this machine's DHCPv6 client identifier
 ipconfig getsummary em0                    # everything about em0: method, addresses, DHCP state, link
-ipconfig ifcount                           # number of interfaces
-ipconfig waitall                           # block until every interface has finished DHCP
+ipconfig ifcount                           # number of interfaces with an IPv4 address
+ipconfig waitall                           # block until every service has finished configuring
 sudo ipconfig set em0 MANUAL 192.168.1.50 255.255.255.0   # static address, until reboot
 sudo ipconfig set em0 DHCP                 # back to DHCP
-sudo ipconfig set em0 NONE                 # deconfigure and leave the interface alone
+sudo ipconfig set em0 NONE                 # stop IPv4 and leave it off
+sudo ipconfig set em0 LINKLOCAL            # also BOOTP, INFORM <ip>, FAILOVER <ip>
+sudo ipconfig set em0 NONE-V6              # also AUTOMATIC-V6, MANUAL-V6 <ip> <prefix>, NONE-V4
 ```
 
-`ipconfigd` is the daemon. It runs DHCPv4, static IPv4 and IPv6 SLAAC on every
-interface with a link, handles address conflicts and lease renewal, and
-publishes the results into `configd`'s `SCDynamicStore`, where other daemons
-read them.
+`ipconfigd` is the daemon. It runs DHCPv4, DHCPv6, the other IPv4 methods and
+IPv6 SLAAC and static addresses for each network service, handles address
+conflicts and lease renewal, and publishes the results into `configd`'s
+`SCDynamicStore`, where other daemons read them.
 
-`ipconfig set` only lasts until a reboot. To make a static address permanent,
-with a router and DNS servers, see
-**[Network Configuration](Network-Configuration)**.
+`ipconfig set` only lasts until a reboot or a restart of `ipconfigd`. To make a
+setting permanent, with a router and DNS servers, see
+**[Network Configuration](Network-Configuration)**. The manual page is
+`ipconfig(8)`.
 
 ### `scutil(8)` — system configuration
 
@@ -144,18 +150,23 @@ Apple's `scutil`, which reads and writes `configd`'s dynamic store and the
 system preferences.
 
 ```sh
-sudo scutil --set ComputerName nextbsd     # name the machine; reboot to apply it
+sudo scutil --set ComputerName nextbsd     # name the machine; takes effect at once
 scutil --get HostName                      # also ComputerName, LocalHostName
 scutil -w State:/Network/Global/IPv4 -t 30 # wait up to 30 s for a primary interface
 echo 'show State:/Network/Global/IPv4' | scutil   # read one dynamic-store key
 scutil                                     # interactive: list, show, n.add, n.watch, help
+sudo scutil --net                          # interactive editor for network services
 sudo scutil --prefs                        # interactive editor for preferences.plist
+scutil --dns [hostname]                    # resolver configuration, or the resolver for one name
+scutil --nwi [interface]                   # interfaces with connectivity, best first
+scutil --proxy                             # proxy configuration
+scutil -r www.example.com                  # reachability; add -W to keep watching
+sudo scutil --renew em0                    # renew DHCP and solicit a router now
 ```
 
-`--net` is not ported yet ([nextbsd-userland#428](https://github.com/nextbsd/nextbsd-userland/issues/428)), and neither are `--dns`, `--proxy`,
-`--nwi`, `--renew` and `-r` ([nextbsd-userland#429](https://github.com/nextbsd/nextbsd-userland/issues/429)). For a static address, see
-**[Network Configuration](Network-Configuration)**, which covers both the
-one-shot and the interactive `scutil --prefs` forms.
+In `scutil --net` and `scutil --prefs`, `commit` saves and `apply` makes the
+running system use what was saved. `scutil --set` does both. For static
+addresses and services, see **[Network Configuration](Network-Configuration)**.
 
 ### `caffeinate(8)` and `pmset(1)` — power management
 
@@ -194,6 +205,7 @@ Related: `mDNSResponder(8)`, `dnsextd(8)`, `nss_mdns.conf(5)`.
 wlan list                            # interfaces wland manages
 wlan scan                            # SSID, BSSID, signal, channel, security
 wlan connect Home hunter2hunter2     # join, and remember the network
+wlan connect Corp --eap peap --user alice --server-name radius.corp.example   # WPA-Enterprise
 wlan status                          # current association
 wlan disconnect                      # leave, and stop autojoining
 ```
@@ -362,6 +374,6 @@ that speaks Mach IPC directly.
 | **1** — commands | `launchctl`, `syslog`, `notifyutil`, `dns-sd`, `sw_vers`, `cpdup`, `mig`, `migcom`, `pmset` |
 | **3** — library | `notify`, `asl`, `syslog`, the `dispatch_*` family |
 | **5** — file formats | `launchd.plist`, `asl.conf`, `syslog.conf`, `newsyslog.conf`, `nss_mdns.conf`, `fstab` |
-| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `consoleuser`, `swapd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `bluetooth`, `bluetoothd`, `powerd`, `caffeinate`, `shutdown`, `reboot`, `libnss_mdns` |
+| **8** — daemons and admin | `launchd`, `pam_launchd`, `configd`, `scutil`, `syslogd`, `notifyd`, `mDNSResponder`, `dnsextd`, `ioreg`, `kextd`, `kextload`, `kextunload`, `kextstat`, `diskarbitrationd`, `consoleuser`, `swapd`, `aslmanager`, `newsyslog`, `wlan`, `wland`, `bluetooth`, `bluetoothd`, `powerd`, `caffeinate`, `shutdown`, `reboot`, `libnss_mdns`, `ipconfig` |
 
 `man -k <topic>` searches all of them.

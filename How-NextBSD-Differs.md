@@ -13,8 +13,8 @@ from Darwin instead.
 | The base `syslogd(8)` | **Darwin's `syslogd`** (Apple System Logger) plus `notifyd` as a cross-process event bus |
 | Device events via `devd`/`devmatch` (FreeBSD), `devpubd`/`drvctl` (NetBSD), `hotplugd` (OpenBSD) | **In-kernel IORegistry** at `/dev/ioregistry`, browsed with `ioreg` |
 | Modules via `kldload` (FreeBSD) or `modload`/`modctl` (NetBSD); OpenBSD dropped them | **Kernel extensions** via `kextload`/`kextstat`; the `kld*` CLIs are retired, the syscalls remain |
-| A base DHCP client — `dhclient`, `dhcpcd`, `dhcpleased` | **`ipconfigd`** — DHCPv4, static IPv4 and IPv6 SLAAC on every interface, conflict detection, publishing to `SCDynamicStore` |
-| `ifconfig_*` and `defaultrouter` in `rc.conf` | **Network services** in `preferences.plist`, or `ipconfig set` for the running system |
+| A base DHCP client — `dhclient`, `dhcpcd`, `dhcpleased` | **`ipconfigd`** — DHCPv4, DHCPv6, static addresses and IPv6 SLAAC for each network service, conflict detection, publishing to `SCDynamicStore` |
+| `ifconfig_*` and `defaultrouter` in `rc.conf` | **Network services** in `preferences.plist`, edited with `scutil --net` or `scutil --prefs`, or `ipconfig set` for the running system |
 | Link and address changes through the routing socket | **Darwin kernel events** on a `PF_SYSTEM` socket, plus `com.apple.system.config.network_change` on the notification bus |
 | `mdnsd`, if installed | **Darwin's `mDNSResponder`** with the full client API |
 | Removable media mounted by hand on `/mnt` or `/media`, or by an automounter you set up | **`diskarbitrationd`** mounts them on `/Volumes/<label>` as they appear, owned by the console user; `/etc/fstab` is policy for it. See [Disks and Removable Media](Disks-and-Removable-Media) |

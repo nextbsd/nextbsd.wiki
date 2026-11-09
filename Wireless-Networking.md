@@ -73,6 +73,47 @@ owns, which on a single-radio machine is the only one.
 `wland` autojoins it at the next boot without asking again. `disconnect` stops
 the autojoin until you ask for that network again.
 
+## WPA-Enterprise (802.1X)
+
+Join a WPA-Enterprise network with `--eap`, naming the EAP type and your
+identity. Type the password at the prompt:
+
+```
+# wlan connect Corp --eap peap --user alice \
+    --ca-cert /Local/Library/Corp/ca.pem --server-name radius.corp.example
+802.1X password for alice:
+associating with 'Corp' on wlan0 (802.1X)...
+```
+
+`wlan connect` refuses a network the last scan showed as WPA-Enterprise unless
+`--eap` is given. Like any other network, an enterprise network is remembered
+and autojoined, and its password is stored with it.
+
+| Option | Does |
+|---|---|
+| `--eap peap\|ttls\|tls` | The EAP type |
+| `--user <name>` | The identity. Always required, including for EAP-TLS |
+| `--password <password>` | The password for PEAP or EAP-TTLS. If absent, it is read without echo from the terminal, or as one line of standard input when that is not a terminal |
+| `--anonymous-identity <name>` | The outer identity sent before the encrypted tunnel starts |
+| `--ttls-inner mschapv2\|pap\|chap` | The inner method for EAP-TTLS, `mschapv2` by default |
+| `--client-cert <path>` | The client certificate for EAP-TLS, in PEM. Not needed when `--private-key` is a PKCS#12 file |
+| `--private-key <path>` | The private key for EAP-TLS, in PEM or PKCS#12. Refused if it is group- or world-readable |
+| `--key-passphrase <passphrase>` | The private key's passphrase, if it has one |
+
+**The server is verified by default.** Give at least one of these, or
+`wlan connect` fails:
+
+| Option | Does |
+|---|---|
+| `--ca-cert <path>` | The CA certificate the server's certificate must chain to, in PEM |
+| `--ca-cert hash://server/sha256/<hex>` | Pins the SHA-256 hash of the server's certificate |
+| `--server-name <name>` | The server's certificate must carry this name, or a name ending in `.<name>`. Without `--ca-cert`, its chain is checked against `/etc/ssl/cert.pem` |
+| `--no-verify-server` | Do not verify the server. Anyone advertising the SSID can then collect your credentials |
+
+EAP errors are logged in `/var/log/wland.stderr`. After a failure, `wland` holds
+off autojoining enterprise networks for 5 minutes, doubling up to an hour. A
+successful connection or an explicit `wlan connect` ends the hold.
+
 ## Commands
 
 | Command | Does |
@@ -81,6 +122,7 @@ the autojoin until you ask for that network again.
 | `wlan scan [if]` | Scan and print SSID, BSSID, signal, channel, security |
 | `wlan status [if]` | Current association — state, SSID, BSSID, signal, channel, security |
 | `wlan connect <ssid> [passphrase] [if]` | Associate, and remember the network |
+| `wlan connect <ssid> --eap peap\|ttls\|tls --user <name> … [if]` | Join a WPA-Enterprise network. See [WPA-Enterprise](#wpa-enterprise-8021x) |
 | `wlan disconnect [if]` | Disassociate and stop autojoining |
 
 `wlan list` is authoritative in a way `ifconfig` is not: net80211 VAPs go through
@@ -106,9 +148,13 @@ that is the system working correctly. Wait a moment and check again. If it stays
 at `associated`, authentication is failing, and that is nearly always a wrong
 passphrase.
 
-Both `connect` and `scan` return as soon as the operation has been *requested*,
-not when it completes — holding a Mach reply port open through a full-band sweep
-or a 4-way handshake would be rude. Watch progress with `wlan status`.
+`connect` returns as soon as the association has been *requested*, not when it
+completes — holding a Mach reply port open through a 4-way handshake would be
+rude. Watch progress with `wlan status`.
+
+`scan` waits for the sweep to finish and then prints the results. If the sweep
+has not finished within 15 seconds, it prints what `wland` has cached, writes a
+notice to standard error and exits 0.
 
 ## When something is wrong
 
@@ -117,6 +163,10 @@ or a 4-way handshake would be rude. Watch progress with `wlan status`.
 | `cannot reach org.nextbsd.wlan` | `wland` is not running. Check `launchctl list \| grep wland` and `/var/log/wland.stderr`. |
 | `no WLAN interfaces` | No radio has registered with the 802.11 stack (no `IO80211Controller` entry), so `wland` has nothing to manage. Check `sysctl net.wlan.devices` and `kextstat`: if they're empty, no driver attached to your card. |
 | `wpa_supplicant is not reachable` | The interface exists but its `wpa_supplicant` died or never started. `/var/log/wland.stderr` will say why. |
+| `scan failed` | `wpa_supplicant` reported that the sweep failed. `wlan scan` exits 1, and `/var/log/wland.stderr` has the event. |
+| `scan did not finish within 15 seconds` | No result arrived in time. The list printed is whatever `wland` had cached. |
+| `this is a WPA-Enterprise (802.1X) network` | `connect` was given no `--eap` for a network that needs it. |
+| `server verification needs --ca-cert or --server-name` | Give one of them, or `--no-verify-server` to turn verification off. |
 
 The log is at **`/var/log/wland.stderr`** and is the first place to look for any
 of these. To see what `wland` has told the rest of the system, including the
@@ -140,20 +190,9 @@ does not show a driver bound to your card, `wland` has no radio to manage.
 | `/var/log/wland.stderr` | The log |
 | `/Local/Library/Preferences/SystemConfiguration/org.nextbsd.wland.plist` | Known networks |
 
-> **Passphrases are stored in plaintext** in the known-networks plist. It is
-> root-owned, but it is not a keychain. Do not put a passphrase there that you
-> care about elsewhere.
-
-## Current limits
-
-- **WPA-Enterprise (802.1X) networks cannot be joined.** `scan` lists them, but
-  `connect` only knows PSK and open networks ([nextbsd-userland#431](https://github.com/nextbsd/nextbsd-userland/issues/431)).
-- **`scan` may return a short list the first time.** It sleeps a fixed interval
-  before reading the cache rather than waiting for a scan-complete event, so a
-  slow radio can under-report. Run it again for fresher results ([nextbsd-userland#432](https://github.com/nextbsd/nextbsd-userland/issues/432)).
-
-Both are tracked in the
-[E20 Networking gaps epic](https://github.com/nextbsd/nextbsd/issues/543).
+> **Passphrases are stored in plaintext** in the known-networks plist, along
+> with the password of a WPA-Enterprise network. It is not a keychain. Do not
+> put a passphrase there that you care about elsewhere.
 
 ## See also
 

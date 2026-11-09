@@ -31,7 +31,8 @@ Put your own services in `/Local/Library/LaunchDaemons/`. See
 | `com.apple.aslmanager.plist` | Log rotation and expiry |
 | `com.apple.notifyd.plist` | Named-event notification bus |
 | `com.apple.configd.plist` | `SCDynamicStore`, the system config store |
-| `com.apple.IPConfiguration.plist` | `ipconfigd` — DHCP client |
+| `com.apple.IPConfiguration.plist` | `ipconfigd` — configures interfaces from network services |
+| `org.nextbsd.PreferencesMonitor.plist` | Publishes saved network configuration and creates default services |
 | `com.apple.mDNSResponder.plist` | Bonjour / DNS-SD |
 | `com.apple.hostnamed.plist` | Hostname management |
 | `com.apple.kextd.plist` | Kernel extension daemon |

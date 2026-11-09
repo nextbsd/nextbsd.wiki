@@ -124,7 +124,7 @@ timestamp doesn't identify the kernel build.
 ## 5. Networking
 
 `ipconfigd`, Darwin's IP configuration daemon, runs DHCP and IPv6
-autoconfiguration on every interface with a link. Under QEMU's user-mode
+autoconfiguration on each wired and Wi-Fi interface with a link. Under QEMU's user-mode
 networking you will get `10.0.2.15/24`, gateway `10.0.2.2`, DNS at `10.0.2.3`.
 
 ```sh
