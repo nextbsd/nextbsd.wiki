@@ -720,9 +720,7 @@ The daemon's log is **`/var/log/ipconfigd.stderr`**.
 - **`6to4`** is accepted in the file but has no service behind it. That
   interface's IPv6 is left alone, and `ipconfig set … 6TO4` answers `operation
   not supported`.
-- **`scutil --net`** stores a Manual `PrefixLength` as a single number, which
-  `ipconfigd` rejects, so set a static IPv6 address with `scutil --prefs` or in
-  XML. `scutil --net` does not offer `Failover` or the IPv6 `LinkLocal` method.
+- **`scutil --net`** does not offer `Failover` or the IPv6 `LinkLocal` method.
   It cannot create Bond, Bridge or VLAN interfaces.
 - **`scutil --renew`** does not re-run `INFORM`.
 
