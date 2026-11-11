@@ -89,6 +89,107 @@ To type just `chromium`, add an alias to your `~/.zshrc`:
 alias chromium='/compat/linux/usr/lib/chromium/chromium --no-sandbox'
 ```
 
+## 5. Sound
+
+NextBSD's sound devices are OSS (`/dev/dsp`, `/dev/mixer`). Linux programs play
+through ALSA instead, and ALSA's default device is a Linux sound card the
+compatibility layer doesn't provide. Until ALSA is pointed at OSS, Linux
+programs are silent even though native ones play. The root already has
+`libasound2` and `libpulse0`; it needs ALSA's OSS plugin and a config file.
+
+As root:
+
+```sh
+chroot /compat/linux apt-get install libasound2-plugins alsa-utils
+cat > /compat/linux/etc/asound.conf <<'EOF'
+pcm.!default {
+    type oss
+    device /dev/dsp
+}
+ctl.!default {
+    type oss
+    device /dev/mixer
+}
+EOF
+```
+
+- **`libasound2-plugins`** has ALSA's `oss` plugin.
+- **`alsa-utils`** has `aplay` and `speaker-test`, for testing.
+- **`asound.conf`** sends ALSA's default playback to `/dev/dsp` and its mixer to
+  `/dev/mixer`. Every Linux program in the root uses it, Chromium included.
+
+Restart any Linux program that was already running.
+
+### Programs that only support PulseAudio
+
+Chromium falls back to ALSA when there is no PulseAudio server, so it works with
+the setup above. Some programs only talk to PulseAudio and stay silent even when
+`aplay` works. For those, install `apulse`. It gives a program the PulseAudio
+library on top of ALSA, with no PulseAudio server:
+
+```sh
+chroot /compat/linux apt-get install apulse
+```
+
+Then start the program through it, as your normal user:
+
+```sh
+/compat/linux/usr/bin/apulse /compat/linux/path/to/program &
+```
+
+Don't install the `pulseaudio` server package; nothing here needs it.
+
+### Several programs at once
+
+NextBSD's sound driver mixes programs itself, with virtual channels
+(`sysctl hw.snd.vchans_enable` is `1`), so several programs can play at the same
+time. ALSA's `dmix` isn't needed, and doesn't work here: it needs a real ALSA
+sound card underneath, and refuses the OSS plugin with `Invalid type 'oss' for
+slave PCM`.
+
+### Testing
+
+Each step tests one more layer, so the first one that fails shows where the
+problem is. The `dd` lines play a second of loud static, so turn the volume down
+first.
+
+1. **NextBSD's sound device.** `cat /dev/sndstat` should list a `pcm` device
+   marked `default`. Then play from NextBSD itself:
+
+   ```sh
+   dd if=/dev/urandom of=/dev/dsp bs=8k count=40
+   ```
+
+2. **A Linux program on `/dev/dsp`,** without ALSA:
+
+   ```sh
+   chroot /compat/linux dd if=/dev/urandom of=/dev/dsp bs=8k count=40
+   ```
+
+3. **ALSA,** the path most Linux programs use:
+
+   ```sh
+   chroot /compat/linux speaker-test -D default -t sine -l 1
+   chroot /compat/linux aplay /usr/share/sounds/alsa/Front_Center.wav
+   ```
+
+4. **The PulseAudio library through `apulse`.** `paplay` is a small PulseAudio
+   player; `--no-install-recommends` keeps the PulseAudio server out:
+
+   ```sh
+   chroot /compat/linux apt-get install --no-install-recommends pulseaudio-utils
+   chroot /compat/linux apulse paplay /usr/share/sounds/alsa/Front_Center.wav
+   ```
+
+5. **As your normal user,** outside the root, the way programs actually run:
+
+   ```sh
+   /compat/linux/usr/bin/aplay /compat/linux/usr/share/sounds/alsa/Front_Center.wav
+   ```
+
+Volume is set on the NextBSD side, with `mixer` (for example
+`mixer vol=80 pcm=80`).
+
 ## AppImages
 
 AppImages use the same Linux root. Run them with `runappimage`:
@@ -116,6 +217,16 @@ runappimage ~/Downloads/Some.AppImage
   `--disable-gpu`.
 - **"cannot open display".** Run the program as the user who started X, from
   inside the session or with `DISPLAY=:0`.
+- **No sound, `cannot find card '0'` or `Unknown PCM default`.** ALSA has no
+  `/etc/asound.conf` in the root, so it looks for a Linux sound card. Set it up
+  as in [Sound](#5-sound).
+- **`Unknown PCM type oss` or a missing `libasound_module_pcm_oss.so`.** The
+  OSS plugin isn't installed: `chroot /compat/linux apt-get install
+  libasound2-plugins`.
+- **`aplay` works but a program is silent.** The program only supports
+  PulseAudio. Start it through `apulse`.
+- **`/dev/sndstat` lists no devices.** The machine has no sound device NextBSD
+  has a driver for. In a virtual machine, give it an Intel HD Audio controller.
 
 ## See also
 
