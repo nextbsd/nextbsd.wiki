@@ -75,6 +75,26 @@ From a terminal **inside the X session**, not as root:
   without the flag it refuses to start. The cost is that a malicious web page
   that breaks into Chromium gets your user's rights, instead of being confined.
   Electron apps (VS Code and others) need the same flag.
+- **For GPU acceleration, add `--use-angle=gles-egl`** (with the `=`; Chromium
+  silently ignores `--use-angle-gles-egl`):
+
+  ```sh
+  /compat/linux/usr/lib/chromium/chromium --no-sandbox --use-angle=gles-egl &
+  ```
+
+  **Why it isn't on by default:** Chromium draws through ANGLE. On a Linux
+  desktop, ANGLE's default backend is desktop OpenGL through GLX, and on
+  NextBSD's X server that path doesn't work well: Chromium logs repeated
+  `glXGetMscRateOML` errors and runs slowly or falls back to software. ANGLE's
+  OpenGL ES backend over EGL works, but Chromium only picks it when told to.
+  Linux distributions add the flag for you in their Chromium launcher config
+  (Raspberry Pi OS starts Chromium with `--use-angle=gles`); NextBSD doesn't ship
+  such a config yet (nextbsd/apps-xlibre#36).
+
+  To check it worked, open `chrome://gpu`: `GL_RENDERER` should name your GPU
+  (for example `ANGLE (Intel, ...)` or `V3D 7.1`), not `llvmpipe` or
+  `SwiftShader`. It needs an X server with GPU (DRI3) support; without it,
+  Chromium falls back to software rendering whatever the flag.
 
 To start it from an ssh session or a text console instead, log in as **the user
 who started X** and name the display:
