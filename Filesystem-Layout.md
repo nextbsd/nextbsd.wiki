@@ -72,6 +72,14 @@ NextBSD's packages are base packages, so `pkg` installs them under `/usr` and
 `/usr/X11`, not `/usr/local`. `/usr/local` is left for software you build or add
 yourself. See [Installing Packages](Installing-Packages).
 
+## On ZFS
+
+Installed systems are on [ZFS](ZFS). The **Local** domain is a dataset of its
+own (`NextBSD/Local`), outside the boot environment, so accounts, settings,
+home folders and apps in `/Local` survive rolling the system back. The
+**System** domain and the rest of the operating system are in the boot
+environment and roll back with it.
+
 ## See also
 
 - **[Service Management with launchd](Service-Management-with-launchd)** — the two LaunchDaemons directories in practice

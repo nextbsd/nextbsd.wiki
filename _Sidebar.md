@@ -20,6 +20,7 @@ www.nextbsd.org
 - [Setting the Hostname](Setting-the-Hostname)
 - [Advertising Services with Bonjour](Advertising-Services-with-Bonjour)
 - [Hardware Support](Hardware-Support)
+- [ZFS](ZFS)
 - [Disks and Removable Media](Disks-and-Removable-Media)
 - [Wireless Networking](Wireless-Networking)
 - [Bluetooth](Bluetooth)

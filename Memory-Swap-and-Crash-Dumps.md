@@ -1,8 +1,12 @@
-NextBSD swaps to **files**, as macOS does, not to a swap partition. The
-installer creates no swap partition and there is nothing to size at install
-time. `swapd` adds swap files when the system runs short and removes them when
-it no longer needs them. Crash dumps go to a preallocated file in the same
-directory.
+> **NextBSD currently runs without swap.** `swapd` is no longer started at boot,
+> and installs are on [ZFS](ZFS), where `swapd`'s swap files can't be used. When
+> memory runs out, the kernel stops the largest process. For big builds, limit
+> the number of parallel jobs to what fits in RAM. The rest of this page
+> describes `swapd`, which can still be run by hand on a UFS volume.
+
+NextBSD's swap design uses **files**, as macOS does, not a swap partition.
+`swapd` adds swap files when the system runs short and removes them when it no
+longer needs them. Crash dumps go to a preallocated file in the same directory.
 
 ## How swap works
 

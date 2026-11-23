@@ -26,7 +26,7 @@ five screens:
 | **Mode** | How to install. Press Enter for the default. |
 | **Disk** | Which disk to install to. Pick it, press Enter. |
 | **Account** | Root password and hostname. |
-| **Install** | Progress. Partitioning, `newfs`, the file copy, boot code. |
+| **Install** | Progress. Partitioning, the ZFS pool and datasets, the file copy, boot code. |
 | **Finish** | Reboot or shut down. |
 
 On the Finish screen, use the arrow keys to choose **Shut Down**, then eject the
@@ -36,22 +36,21 @@ install media before powering back on — otherwise you boot the installer again
 
 Worth knowing, because it explains why the install is unusually forgiving:
 
-The installer **clones the running system** onto the target with `cpdup`, onto
-a UFS filesystem labelled `NEXTBSD`. It then sets
-`vfs.root.mountfrom="ufs:/dev/ufs/NEXTBSD"` in the target's `/boot/loader.conf`,
-so the kernel finds its root by that label rather than by a device node. No
-`/etc/fstab` is needed for the root filesystem, and none ships. The label is
-deliberately not the install media's `ROOTFS`, so the installed system never
-mounts the media by mistake.
+The installer **clones the running system** onto the target, onto a **ZFS**
+pool called `NextBSD`, with a boot environment for the system and separate
+datasets for accounts, home folders, apps and logs; see [ZFS](ZFS). The install
+media stay UFS; only the installed system is ZFS, on PCs and on the Raspberry
+Pi alike. The loader boots the boot environment the pool's `bootfs` names (on a
+Pi, `cmdline.txt` names it), so nothing names the root by device node and no
+`/etc/fstab` is needed.
 
 So the install is **disk-path agnostic** — `ada0`, `nvd0` and `vtbd0` all work
 with no edits, and moving the disk to a different controller does not break
 booting.
 
-There is **no swap partition**. Swap is files in `/private/var/vm`, added as
-needed at run time; see [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps).
+There is **no swap**; see [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps).
 
-The dangerous work — partitioning, `newfs`, the clone, boot code and ESP setup —
+The dangerous work — partitioning, the pool, the clone, boot code and ESP setup —
 lives in auditable `/bin/sh` scripts that the UI runs and monitors, not in the
 binary itself.
 
