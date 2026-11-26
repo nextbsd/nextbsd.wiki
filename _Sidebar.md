@@ -12,6 +12,7 @@ www.nextbsd.org
 
 ### Using it
 
+- [Desktop and Workspace](Desktop-and-Workspace)
 - [Command Reference](Command-Reference)
 - [Service Management with launchd](Service-Management-with-launchd)
 - [User Management](User-Management)
