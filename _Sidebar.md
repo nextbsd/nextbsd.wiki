@@ -22,6 +22,7 @@ www.nextbsd.org
 - [Hardware Support](Hardware-Support)
 - [ZFS](ZFS)
 - [Updates and Boot Environments](Updates-and-Boot-Environments)
+- [Rewind](Rewind)
 - [Disks and Removable Media](Disks-and-Removable-Media)
 - [Wireless Networking](Wireless-Networking)
 - [Bluetooth](Bluetooth)
