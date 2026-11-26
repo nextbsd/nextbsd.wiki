@@ -7,9 +7,9 @@ This page covers how updates, rollbacks, Update.app, `pkg upgrade` and the start
 > - **Built, and in images from the next build after 192:**
 >   - Update.app and `pkg upgrade` install into a new boot environment on ZFS;
 >   - Installed Versions in Update.app;
->   - `bootenv` and `boot -r` at the loader prompt.
+>   - `bootenv` and `boot -r` at the loader prompt;
+>   - the graphical Startup Manager: on every start with more than one version, and on ⌥ Option.
 > - **Not built yet:**
->   - the graphical Startup Manager on ⌥ Option;
 >   - Safe Boot;
 >   - Recovery.
 >
@@ -101,21 +101,23 @@ If you start an earlier version, Update says so and offers to restart into the n
 
 | Hold from power-on | Starts | Status |
 |---|---|---|
-| ⌥ Option | The **Startup Manager**: every installed version, plus other bootable disks such as an installer stick. ← → to choose, Return to start. | Planned (for now, `boot -r` at the prompt) |
+| ⌥ Option | The **Startup Manager**: every installed version. ← → to choose, Return to start. | Built (other bootable disks, such as an installer stick, aren't listed yet) |
 | ⌘V (or V) | Verbose boot: the text console | Works today |
 | ⌘S (or S) | Single-user | Works today |
 | Esc | The text boot loader, stopped at its `OK` prompt | Works today |
 | ⇧ Shift | Safe Boot | Planned |
 | ⌘R | Recovery | To be designed |
 
-On a PC keyboard, ⌘ is the Windows key. A version picked in the Startup Manager starts **once**; the next restart starts the usual one again. To change which version starts every time, use Installed Versions. In the Startup Manager, V and S add verbose or single-user to that one start.
+On a PC keyboard, ⌘ is the Windows key. A version picked in the Startup Manager starts **once**; the next restart starts the usual one again.
+
+With more than one version installed, **every** start shows the Startup Manager for 3 seconds, counting down ("Starting 27.0.0-193 in 2 seconds. Press any key to choose."), then starts the usual version; any key stops the count. `nextbsd_startup_delay` in `/boot/loader.conf` changes the seconds; `0` (or `NO`) shows only the logo. It takes the boot screen's colour: black on NextBSD, grey on Gershwin. Holding Option opens it without the countdown. To change which version starts every time, use Installed Versions. In the Startup Manager, V and S add verbose or single-user to that one start.
 
 Option is a modifier on its own, so the loader can only see it when the computer's firmware reports held modifier keys. At the prompt (hold Esc while starting, or press a key during a serial console's countdown):
 
 ```
 OK bootenv                   list the installed versions
 OK bootenv 27.0.0-191        start one, once
-OK boot -r                   choose a version from a numbered list, once
+OK boot -r                   the Startup Manager (a numbered list without a framebuffer)
 OK boot -v                   verbose
 OK boot -s                   single-user
 ```
@@ -123,7 +125,6 @@ OK boot -s                   single-user
 Still to decide ([nextbsd-freebsd-compat#95](https://github.com/nextbsd/nextbsd-freebsd-compat/issues/95)):
 
 - whether `-r` stays the version picker or becomes Recovery, to match ⌘R (today it picks the version);
-- whether every start shows the Startup Manager for a few seconds, rather than only when Option is held;
 - what Safe Boot turns off.
 
 On the Raspberry Pi 500+, whether its USB keyboard's Option and ⌘ reach the loader through U-Boot still needs testing.
