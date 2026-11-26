@@ -11,11 +11,11 @@ How the NextBSD desktop looks and behaves, and how to change it. Everything here
 | **Title bar buttons** | Miniaturize at the left, close at the right | Close, minimize and zoom at the left | Minimize, maximize and close at the right |
 | **Scrollers** | On the left, both arrows at the bottom | On the right, arrows together | On the right, an arrow at each end |
 
-A style is a starting point. Each pop-up below the pictures (Menu style, Dock position, Dock style, Minimize windows, Scroller style, Window style) can be changed on its own, and **Use theme default** goes back to what the theme sets.
+A style is a starting point. Each pop-up below the pictures (Menu style, Dock position, Dock style, Minimize windows, Scroller style, Window style, Desktop icons) can be changed on its own, and **Use theme default** goes back to what the theme sets.
 
 ### Title bar buttons in the NeXT style
 
-On the window you're working in, close is red and miniaturize amber. On the other windows they keep their colours, dimmed. A close button with a dot means the window has unsaved changes.
+Miniaturize and close are small squares a shade lighter than the title bar (graphite in Dark, silver in Light), with their symbols. On windows you aren't working in they fade toward the title bar. A close button with a dot means the window has unsaved changes.
 
 ## Window mode: stacking or tiling
 
@@ -43,6 +43,34 @@ Switching the menu style while windows are open is safe:
 - A menu that was open closes.
 - The menu keeps its order (About and Preferences at the top, Quit at the bottom).
 
+## Desktop icons
+
+With desktop icons on, the desktop shows:
+
+- **NextBSD**, the startup disk, like Macintosh HD on a Mac;
+- each disk as it's connected (a USB stick, an SD card, another drive);
+- what's in your **Desktop** folder (`~/Desktop`).
+
+**Preferences → Desktop → Desktop icons** chooses: **Use style default**, **Show** or **Hide**. The Mac and Windows styles show them; NeXT doesn't, as NeXTSTEP didn't, but **Show** turns them on there too. Tiling never shows them, since its windows cover the desktop, and the pop-up is greyed out. Choosing a style goes back to its default.
+
+Icons fill from the top right (from the top left in the Windows style), clear of the menu bar and the Dock, and stay where you put them. **Clean Up** and **Sort By** arrange them again.
+
+| On the desktop | What it does |
+|---|---|
+| Click, Shift-click, ⌘-click, or drag a box around icons | Choose them |
+| Double-click, Return, Enter or ⌘↓ | Open (a folder or disk in a File Viewer) |
+| F2, or a slow second click on the name | Rename |
+| ⌘⌫ | Move to the Trash |
+| Typing a name | Choose the first icon that starts with it |
+| Drag an icon | Move it; onto a folder or disk, move it there |
+| Drag files from a File Viewer | Copy them to the Desktop folder, where they're dropped |
+
+**Right-click** the desktop for **New Folder**, **Paste Item** (both where you clicked), **Clean Up**, **Sort By** (name, kind or date) and **Change Background…**. Right-click a file or folder for Open, Open With…, Get Info, Rename, Make Alias, Show in File Viewer, Add to Dock, Add to Favorites, Copy, Duplicate and Move to Trash; a disk for Open, Get Info and **Eject**. NextBSD itself can't be ejected.
+
+### Ejecting a disk
+
+**Eject** (on the desktop or in a File Viewer) unmounts every volume on the disk, then ejects it: it's safe to unplug once its icon goes. If an app still has a file open on it, the disk stays and Workspace says so. The person logged in at the screen can eject the disks they plugged in; the login window tells the system who that is.
+
 ## Desktop background
 
 **Preferences → Background** chooses what's behind the windows: a colour, or an animated InnerSpace module. Modules live in `Library/InnerSpace` (`/System/Library/InnerSpace` for those that come with NextBSD).
@@ -65,7 +93,11 @@ A new File Viewer is ready for the keyboard at once: the keys go to its files, n
 | ⌘N | New File Viewer |
 | ⌘F | Search |
 
-Rename is also in the **File** menu, and a slow second click on a name starts renaming it.
+Rename is also in the **File** menu, and a slow second click on a name starts renaming it. Right-click between items for **New Folder** and **Paste Item**; **Make Alias** puts a link to an item next to it.
+
+### The startup disk
+
+Opening **NextBSD** (`/`) shows only NextBSD's own folders: **Local**, **Network**, **System**, **Volumes** and **Developer**. The rest of the system (bin, etc, usr, var and so on) shows with **Show hidden files and directories** (Preferences → General, or the View menu), which is off until you turn it on.
 
 ## Your Applications folder
 
