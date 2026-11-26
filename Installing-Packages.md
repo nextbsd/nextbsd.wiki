@@ -45,7 +45,9 @@ pkg upgrade                       # rolling: picks up each new snapshot
 ```
 
 A booted image already has `NextBSD-everything` installed, so `pkg upgrade` is the
-normal way to move a system forward. To reinstall the core set explicitly:
+normal way to move a system forward. On a ZFS install, keep a boot environment to go
+back to before upgrading; see [Updates and Boot Environments](Updates-and-Boot-Environments)
+for how that works today and how updates will install into their own boot environments. To reinstall the core set explicitly:
 
 ```sh
 pkg install NextBSD-everything

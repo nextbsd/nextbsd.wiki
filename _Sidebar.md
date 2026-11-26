@@ -21,6 +21,7 @@ www.nextbsd.org
 - [Advertising Services with Bonjour](Advertising-Services-with-Bonjour)
 - [Hardware Support](Hardware-Support)
 - [ZFS](ZFS)
+- [Updates and Boot Environments](Updates-and-Boot-Environments)
 - [Disks and Removable Media](Disks-and-Removable-Media)
 - [Wireless Networking](Wireless-Networking)
 - [Bluetooth](Bluetooth)

@@ -8,7 +8,7 @@ The pool is called **`NextBSD`**. Everything the operating system installs lives
 
 | Dataset | Mounted at | Rolls back with the system? |
 |---|---|---|
-| `NextBSD/ROOT/default` | `/` | Yes: this is the boot environment. `/System`, `/usr`, `/bin`, `/boot`, `/private/etc`, `/private/var/db` (the package database) and everything else packages install. |
+| `NextBSD/ROOT/27.0.0-192` | `/` | Yes: this is the boot environment, named after the version and build in it (`default` on installs made before [nextbsd-userland#674](https://github.com/nextbsd/nextbsd-userland/issues/674)). `/System`, `/usr`, `/bin`, `/boot`, `/private/etc`, `/private/var/db` (the package database) and everything else packages install. |
 | `NextBSD/Local` | `/Local` | No. Accounts and groups (`/Local/Library/DirectoryServices`), network settings, the display arrangement, home folders (`/Local/Users`) and apps installed for everyone (`/Local/Applications`). |
 | `NextBSD/root` | `/root` | No. Root's home folder. |
 | `NextBSD/private/tmp` | `/private/tmp` (`/tmp`) | No. `setuid=off`. |
@@ -25,7 +25,7 @@ zfs list -o name,mountpoint,used    # the datasets
 ## How it boots
 
 - **PCs:** the disk has three GPT partitions: BIOS boot code (`gptzfsboot`), the EFI system partition (`loader.efi`) and the pool. The loader boots whatever boot environment the pool's `bootfs` property names, so nothing in `/boot/loader.conf` names the root and switching boot environments needs no edits.
-- **Raspberry Pi 5 family:** the Pi's firmware can only read FAT, so the disk keeps its FAT boot partition (`config.txt`, the device tree and `kernel8.img`) and the pool sits on the second partition. `cmdline.txt` on the FAT partition names the root, for example `vfs.root.mountfrom=zfs:NextBSD/ROOT/default vfs.mountroot.timeout=30`; the kernel finds and imports the pool itself. The timeout matters for USB disks, which can appear a few seconds after the kernel first looks. Until the Pi boots through a loader ([nextbsd#687](https://github.com/nextbsd/nextbsd/issues/687)), its kernel lives on the FAT partition, outside the boot environment.
+- **Raspberry Pi 5 family:** the Pi's firmware can only read FAT, so the disk keeps its FAT boot partition (`config.txt`, the device tree and `kernel8.img`) and the pool sits on the second partition. `cmdline.txt` on the FAT partition names the root, for example `vfs.root.mountfrom=zfs:NextBSD/ROOT/27.0.0-192 vfs.mountroot.timeout=30`; the kernel finds and imports the pool itself. The timeout matters for USB disks, which can appear a few seconds after the kernel first looks. Until the Pi boots through a loader ([nextbsd#687](https://github.com/nextbsd/nextbsd/issues/687)), its kernel lives on the FAT partition, outside the boot environment.
 - **At every boot**, launchd's boot pass makes `/` read-write (no `fsck` on ZFS), mounts every dataset (`zfs mount -a`) before anything reads `/Local`, shares any datasets marked for NFS (`zfs share -a`), imports other pools listed in `/etc/zfs/zpool.cache`, and sets the **host ID** (`kern.hostid`) from `/etc/hostid`, creating it on first boot.
 
 ## Boot environments
@@ -39,7 +39,9 @@ bectl activate before-change      # boot it next time
 bectl destroy before-change
 ```
 
-**Installing over an existing ZFS install** (the installer's upgrade mode) writes the new system into a **new** boot environment named after the build, for example `NextBSD-27.0.0-187`, makes it the one that boots, and leaves the old one in place. Accounts, home folders, apps, settings, the host ID and the SSH host keys carry over.
+**Installing over an existing ZFS install** (the installer's upgrade mode) writes the new system into a **new** boot environment named after the build, for example `27.0.0-193` (`NextBSD-27.0.0-187` before [nextbsd-userland#674](https://github.com/nextbsd/nextbsd-userland/issues/674)), makes it the one that boots, and leaves the old one in place. Accounts, home folders, apps, settings, the host ID and the SSH host keys carry over.
+
+How updates, `pkg upgrade`, Update.app and the startup keys use boot environments, and how to go back to an earlier version, is on [Updates and Boot Environments](Updates-and-Boot-Environments).
 
 ## Copying a system to another disk
 
@@ -61,6 +63,7 @@ With `/Local` as one dataset, a ZFS machine can be a directory server or client 
 
 ## See also
 
+- [Updates and Boot Environments](Updates-and-Boot-Environments)
 - [Installing NextBSD](Installing-NextBSD)
 - [Filesystem Layout](Filesystem-Layout)
 - [Disks and Removable Media](Disks-and-Removable-Media)

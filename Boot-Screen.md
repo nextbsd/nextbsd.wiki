@@ -43,6 +43,8 @@ Hold a startup key from power-on until the screen changes, as on a Mac:
 
 The loader reads the keys once, when it starts. Once the splash is on screen, no key leaves it.
 
+Option, to choose which installed version to start, is planned; see [Updates and Boot Environments](Updates-and-Boot-Environments#at-startup).
+
 To boot verbose or single-user every time, set it in `loader.conf.d`:
 
 ```sh
