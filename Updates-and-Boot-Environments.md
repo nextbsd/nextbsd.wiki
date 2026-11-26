@@ -2,11 +2,18 @@ On a ZFS install, NextBSD keeps each version of the system in its own **boot env
 
 This page covers how updates, rollbacks, Update.app, `pkg upgrade` and the startup keys work together.
 
-> **Status (November 2026).** Much of this is designed but not built yet. Each section says which parts work today.
+> **Status (November 2026).**
 >
-> - **Works today:** the installer writes ZFS installs with boot environments, and install-over writes a new one. `bectl` works, and so do the startup keys ⌘V, ⌘S and Esc.
-> - **Not built yet:** Update.app and `pkg upgrade` still update **in place**, in the running boot environment. Installing updates into new boot environments, Installed Versions and the Startup Manager are not built ([nextbsd#703](https://github.com/nextbsd/nextbsd/issues/703), [nextbsd-freebsd-compat#95](https://github.com/nextbsd/nextbsd-freebsd-compat/issues/95)).
-> - **Until then:** make a boot environment by hand before upgrading. See [Doing it by hand](#doing-it-by-hand).
+> - **Built, and in images from the next build after 192:**
+>   - Update.app and `pkg upgrade` install into a new boot environment on ZFS;
+>   - Installed Versions in Update.app;
+>   - `bootenv` and `boot -r` at the loader prompt.
+> - **Not built yet:**
+>   - the graphical Startup Manager on ⌥ Option;
+>   - Safe Boot;
+>   - Recovery.
+>
+> On 192 and earlier, Update and `pkg upgrade` still update in place, so make a boot environment by hand first; see [Doing it by hand](#doing-it-by-hand).
 
 ## What a boot environment holds
 
@@ -28,17 +35,17 @@ These are the same numbers `uname` and the ISO's file name show. If the name is 
 
 - **The installer** names the first one this way ([nextbsd-userland#674](https://github.com/nextbsd/nextbsd-userland/issues/674)). Installs made before that change call it `default`, which keeps working.
 - **Install-over** (the installer's upgrade mode) already writes a new boot environment named after the build. Installs before #674 used the form `NextBSD-27.0.0-187`.
-- **Update.app and `pkg upgrade`** will use the same names. *(Planned.)*
+- **Update.app and `pkg upgrade`** use the same names: the new boot environment is named after the version installed into it.
 
 ### Boot environments you make yourself
 
 You can make your own with any name, for example `bectl create test`. NextBSD shows it but never manages it:
 
-- **Shown by name:** Installed Versions and the Startup Manager list it under its own name, with the version inside it.
+- **Shown by name:** Installed Versions and the Startup Manager list it under its own name.
 - **Never removed automatically:** "Keep the last 3" only counts and removes boot environments named after a build.
 - **Updating from it:** an update made while you're running `test` is cloned from `test`, so your changes carry into the new version, which is still named after its build.
 
-## How an update installs *(planned)*
+## How an update installs
 
 On a ZFS install, Update.app installs every update into a new boot environment:
 
@@ -49,11 +56,22 @@ On a ZFS install, Update.app installs every update into a new boot environment:
 5. **Activate:** make the clone the one that starts next (`bectl activate 27.0.0-193`).
 6. **Restart** into the new version when you're ready. Until then you keep working in the old one.
 
-If anything fails, or you click **Stop**, Update removes the incomplete clone and nothing else has changed. After a successful update it removes the oldest versions beyond the number you keep (three unless you change it).
+If anything fails, Update removes the incomplete clone and nothing else has changed. After a successful update it removes the oldest versions beyond the number you keep (three unless you change it).
+
+Behind both Update.app and `pkg upgrade` is one command, `/usr/libexec/nextbsd/bootenv-update`, with four verbs:
+
+| Verb | Does |
+|---|---|
+| `check` | Does `/` live in a ZFS boot environment? |
+| `begin` | Clone the running system and mount the clone. |
+| `commit` | Name the clone after its version, copy its loader to the EFI partition, make it start next, and remove old versions. |
+| `abort` | Remove the clone. |
+
+How many versions are kept is `keep=N` in `/Local/Library/Preferences/org.nextbsd.bootenv-update.conf`.
 
 On a UFS install, Update installs over the running system as it does today.
 
-## `pkg upgrade` *(planned)*
+## `pkg upgrade`
 
 `pkg upgrade` from Terminal follows the same rule. **If anything from the NextBSD repository would change, the whole upgrade goes into a new boot environment**, the way Update.app does it, and pkg finishes with:
 
@@ -65,11 +83,11 @@ NextBSD 27.0.0-193 is installed. Restart to start it.
 - **Upgrades that touch only other repositories** (FreeBSD ports, your own repository) happen in place, as they do now.
 - **UFS installs** always upgrade in place.
 
-Update.app and `pkg upgrade` use one shared engine, so they behave the same way. How `pkg upgrade` hands NextBSD updates to it is still open: either a change to NextBSD's build of pkg, or a small front command. See [nextbsd#703](https://github.com/nextbsd/nextbsd/issues/703).
+Update.app and `pkg upgrade` use the same engine, so they behave the same way. pkg's prompt, progress and package scripts run inside the new boot environment (`pkg -r <clone> upgrade`). Answering no, ^C, or a failure removes it again. To upgrade in place anyway, set `NEXTBSD_PKG_IN_PLACE=1`.
 
 ## Going back
 
-### In Update.app *(planned)*
+### In Update.app
 
 **Update → Installed Versions** lists every boot environment with its size. They are marked **Running** and **Starts next**.
 
@@ -83,7 +101,7 @@ If you start an earlier version, Update says so and offers to restart into the n
 
 | Hold from power-on | Starts | Status |
 |---|---|---|
-| ⌥ Option | The **Startup Manager**: every installed version, plus other bootable disks such as an installer stick. ← → to choose, Return to start. | Planned |
+| ⌥ Option | The **Startup Manager**: every installed version, plus other bootable disks such as an installer stick. ← → to choose, Return to start. | Planned (for now, `boot -r` at the prompt) |
 | ⌘V (or V) | Verbose boot: the text console | Works today |
 | ⌘S (or S) | Single-user | Works today |
 | Esc | The text boot loader, stopped at its `OK` prompt | Works today |
@@ -92,20 +110,19 @@ If you start an earlier version, Update says so and offers to restart into the n
 
 On a PC keyboard, ⌘ is the Windows key. A version picked in the Startup Manager starts **once**; the next restart starts the usual one again. To change which version starts every time, use Installed Versions. In the Startup Manager, V and S add verbose or single-user to that one start.
 
-Option is a modifier on its own, so the loader can only see it when the computer's firmware reports held modifier keys. Where it doesn't, hold Esc and type at the prompt *(planned)*:
+Option is a modifier on its own, so the loader can only see it when the computer's firmware reports held modifier keys. At the prompt (hold Esc while starting, or press a key during a serial console's countdown):
 
 ```
 OK bootenv                   list the installed versions
 OK bootenv 27.0.0-191        start one, once
-OK boot -r                   the Startup Manager (or Recovery: undecided)
+OK boot -r                   choose a version from a numbered list, once
 OK boot -v                   verbose
 OK boot -s                   single-user
-OK boot -x                   safe boot
 ```
 
 Still to decide ([nextbsd-freebsd-compat#95](https://github.com/nextbsd/nextbsd-freebsd-compat/issues/95)):
 
-- whether `-r` opens the Startup Manager or Recovery;
+- whether `-r` stays the version picker or becomes Recovery, to match ⌘R (today it picks the version);
 - whether every start shows the Startup Manager for a few seconds, rather than only when Option is held;
 - what Safe Boot turns off.
 
@@ -142,8 +159,7 @@ bectl destroy before-upgrade      # remove one you no longer need
 ## Known gaps
 
 - **Settings in `/private/etc` go back with the version.** Joining a directory server (`dsjoin`) writes the `/Network` line in `/etc/fstab` and the time source in `/etc/ntp.conf`. Going back to a version from before the join drops those lines, while the binding in `/Local` stays, leaving the machine half joined. Moving the join into `/Local/Library` is planned (E31 phase 2, [nextbsd#600](https://github.com/nextbsd/nextbsd/issues/600)). Other hand edits under `/etc` (sudoers, pkg repositories) also go back with the version.
-- **Older names:** `default`, and install-over's `NextBSD-27.0.0-187` form, aren't the new `27.0.0-187` form. Cleanup has to recognise both as Update's own, or it would keep them forever like a boot environment you named yourself. *(To build with #703.)*
-- **A boot environment's version** is read from its own system files, not its name. If those are missing, it shows by name only.
+- **Older names:** `default`, and install-over's `NextBSD-27.0.0-187` form, count as Update's own, so cleanup removes them once they're older than the versions kept.
 
 ## Space
 
