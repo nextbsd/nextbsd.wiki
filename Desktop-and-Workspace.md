@@ -37,15 +37,16 @@ Switching the menu style while windows are open is safe:
 
 ## Desktop icons
 
-With desktop icons on, the desktop shows:
+The desktop always shows what's in your **Desktop** folder (`~/Desktop`). **Preferences → Desktop → Desktop icons** chooses whether the disks are there too:
 
-- **NextBSD**, the startup disk, like Macintosh HD on a Mac;
-- each disk as it's connected (a USB stick, an SD card, another drive);
-- what's in your **Desktop** folder (`~/Desktop`).
+| Desktop icons | Shows | Default for |
+|---|---|---|
+| **Files and folders** | what's in `~/Desktop` | NeXT, Windows |
+| **Files, folders and disks** | what's in `~/Desktop`, **NextBSD** (the startup disk, like Macintosh HD on a Mac), and each disk as it's connected (a USB stick, an SD card, another drive) | Mac |
 
-**Preferences → Desktop → Desktop icons** chooses: **Use style default**, **Show** or **Hide**. The Mac and Windows styles show them; NeXT doesn't, as NeXTSTEP didn't, but **Show** turns them on there too. Choosing a style goes back to its default.
+**Use style default** follows the style, and choosing a style goes back to its default. Windows 11 doesn't put drives on its desktop either. There's no longer a way to hide the desktop icons: a **Hide** saved before reads as **Files and folders**, and **Show** as **Files, folders and disks**.
 
-Icons fill from the top right (from the top left in the Windows style), clear of the menu bar and the Dock, and stay where you put them. **Clean Up** and **Sort By** arrange them again.
+Icons line up from the top right (from the top left in the Windows style), clear of the menu bar and the Dock: the disks first, NextBSD at the top, then your files in the **Sort By** order. When something goes away (the disks when you switch to NeXT or Windows, a file you delete), the icons after it move up. An icon you drag somewhere stays where you put it; a disk you've moved keeps its place even while it's unplugged. **Clean Up** and **Sort By** let every icon line up again.
 
 | On the desktop | What it does |
 |---|---|
