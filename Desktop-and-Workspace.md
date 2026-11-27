@@ -51,8 +51,8 @@ Icons line up from the top right (from the top left in the Windows style), clear
 | On the desktop | What it does |
 |---|---|
 | Click, Shift-click, ⌘-click, or drag a box around icons | Choose them |
-| Double-click, Return, Enter or ⌘↓ | Open (a folder or disk in a File Viewer) |
-| F2, or a slow second click on the name | Rename |
+| Double-click, ⌘↓, or Return/Enter in the NeXT and Windows styles | Open (a folder or disk in a File Viewer) |
+| F2, a slow second click on the name, or Return/Enter in the Mac style | Rename |
 | ⌘⌫ | Move to the Trash |
 | Typing a name | Choose the first icon that starts with it |
 | Drag an icon | Move it; onto a folder or disk, move it there |
@@ -79,14 +79,16 @@ A new File Viewer is ready for the keyboard at once: the keys go to its files, n
 | Keys | What they do |
 |---|---|
 | Arrow keys | Choose an item. With nothing chosen, the first arrow chooses the first item. |
-| Return or Enter | Open the chosen items, as a double click does |
-| ⌘↓ | Open, as on a Mac |
-| F2 | Rename the chosen item (Escape cancels) |
+| Return or Enter | NeXT and Windows styles: open the chosen items, as a double click does. Mac style: rename the chosen item, as on a Mac |
+| ⌘O or ⌘↓ | Open, in every style |
+| F2 | Rename the chosen item, in every style (Escape cancels) |
 | Typing a name | Jump to the first item that starts with it |
 | ⌘N | New File Viewer |
 | ⌘F | Search |
 
-Rename is also in the **File** menu, and a slow second click on a name starts renaming it. Right-click between items for **New Folder** and **Paste Item**; **Make Alias** puts a link to an item next to it.
+Rename is also in the **File** menu, and a slow second click on a name starts renaming it. The **window style** (Preferences → Desktop) decides what Return does: NeXTSTEP opened with a double-click or **File → Open**, and renamed by clicking the selected file's name in the icon path; Windows opens with Enter and renames with F2; a Mac renames with Return and opens with ⌘O.
+
+Rename is greyed out, and Return, F2 and the slow click do nothing, for what can't be renamed: the startup disk, other disks, ZFS datasets (such as a home folder that's a dataset of its own), and anything in a folder you can't change, such as `/System`. In a sticky folder such as `/tmp`, only your own items can be renamed. Get Info's name field follows the same rule. Right-click between items for **New Folder** and **Paste Item**; **Make Alias** puts a link to an item next to it.
 
 ### The startup disk
 
