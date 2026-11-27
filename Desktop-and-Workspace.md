@@ -17,17 +17,9 @@ A style is a starting point. Each pop-up below the pictures (Menu style, Dock po
 
 Miniaturize and close are small squares a shade lighter than the title bar (graphite in Dark, silver in Light), with their symbols. On windows you aren't working in they fade toward the title bar. A close button with a dot means the window has unsaved changes.
 
-## Window mode: stacking or tiling
+## Windows always stack
 
-**Window mode** chooses whether windows overlap (**Stacking**) or WindowServer lays them out side by side (**Tiling**).
-
-- **NeXT always stacks.** The pop-up is off in the NeXT style, and choosing NeXT goes back to stacking.
-- **Mac** keeps its menu bar while tiling. The focus, and with it the menu bar, moves only when you click a window or open an app, never because the pointer passes over another tile.
-- **Windows** puts the menus in each tile. The tile under the pointer has the focus.
-
-The **Tiling** section sets the layout (Dwindle or Master), the gaps between and around windows, and a border around the active window. WindowServer's tiling keys use the **⌘⌥** modifier (`TilingModifier`). Its settings are in `/System/Library/Preferences/org.nextbsd.WindowServer.plist`.
-
-Tiling in the Mac style is still being finished (nextbsd/nextbsd#709): every app should be drivable from the keyboard alone, and this page will list the keys.
+Windows overlap and float, in every style. **Preferences → Desktop** no longer has a **Window mode** or a **Tiling** section: tiled windows covered the desktop, so tiling never worked with desktop icons. A tiling mode saved before goes back to stacking the next time you log in.
 
 ## Appearance: Dark and Light
 
@@ -51,7 +43,7 @@ With desktop icons on, the desktop shows:
 - each disk as it's connected (a USB stick, an SD card, another drive);
 - what's in your **Desktop** folder (`~/Desktop`).
 
-**Preferences → Desktop → Desktop icons** chooses: **Use style default**, **Show** or **Hide**. The Mac and Windows styles show them; NeXT doesn't, as NeXTSTEP didn't, but **Show** turns them on there too. Tiling never shows them, since its windows cover the desktop, and the pop-up is greyed out. Choosing a style goes back to its default.
+**Preferences → Desktop → Desktop icons** chooses: **Use style default**, **Show** or **Hide**. The Mac and Windows styles show them; NeXT doesn't, as NeXTSTEP didn't, but **Show** turns them on there too. Choosing a style goes back to its default.
 
 Icons fill from the top right (from the top left in the Windows style), clear of the menu bar and the Dock, and stay where you put them. **Clean Up** and **Sort By** arrange them again.
 
