@@ -152,6 +152,8 @@ Crash dumps are **not** encrypted by this.
 
 ## Crash dumps
 
+To collect crash dumps from other computers over the network, see [Server](Server#crash-dumps-over-the-network).
+
 Crash dumps aren't saved by default. To save them, give the kernel a
 preallocated file on UFS to write a dump to, and run `savecore` after the
 reboot to copy the dump out.
