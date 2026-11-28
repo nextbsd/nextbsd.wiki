@@ -40,7 +40,6 @@ serveradmin jail create nginx
 | **Storage** | Pools and their disks; **Check for Errors** (scrub); **New Pool** (one disk, mirror, RAID-Z) and **Add Disks** from disks not in use | `pool`, `disk` |
 | **Jails** | FreeBSD jails, below | `jailbase`, `jail` |
 | **Logs** | Crash dumps over the network, who's connected, recent events | `crashdumps`, `log` |
-| **Terminal**, **Files** | With **Advanced** on: a root shell in Terminal; sftp | |
 
 ## Jails
 
