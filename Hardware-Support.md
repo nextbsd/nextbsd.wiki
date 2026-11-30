@@ -6,6 +6,8 @@ There is no `.ko` module tree to fall back on: `/boot/kernel` holds only the
 kernel itself, so anything not compiled in must arrive as a kext. See
 **[Filesystem Layout](Filesystem-Layout)** for why.
 
+Raspberry Pi 5 family specifics (display resolution, `config.txt`) are on **[Raspberry Pi 5](Raspberry-Pi-5)**.
+
 ## What ships per architecture
 
 Both architectures package kexts, in `NextBSD-kernel-extensions`:

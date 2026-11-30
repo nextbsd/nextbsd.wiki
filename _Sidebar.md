@@ -22,6 +22,7 @@ www.nextbsd.org
 - [Setting the Hostname](Setting-the-Hostname)
 - [Advertising Services with Bonjour](Advertising-Services-with-Bonjour)
 - [Hardware Support](Hardware-Support)
+- [Raspberry Pi 5](Raspberry-Pi-5)
 - [ZFS](ZFS)
 - [Updates and Boot Environments](Updates-and-Boot-Environments)
 - [Rewind](Rewind)
