@@ -53,6 +53,12 @@ A jail is a separate **FreeBSD** system running on a NextBSD computer, with its 
 
 The datasets are `<pool>/jails/base` and `<pool>/jails/containers/<name>`, mounted under `/usr/local/jails`. The `org.nextbsd.jails` launchd job starts jails at boot.
 
+### Known limitation in 27.0: jails after a restart
+
+The boot job starts jails once, early in startup, and only when the wired Ethernet link is already up. On some computers the link comes up a few seconds later, for example with a **Realtek 2.5GbE** port, and then the jails stay stopped. After a restart, open Server, go to **Jails** and click **Start** for each one (or run `serveradmin jail start --all` as root).
+
+In NextBSD 28.0 jails become event-driven: they start when the wired link comes up and stop when the cable is unplugged, with nothing running in between ([nextbsd-userland#709](https://github.com/nextbsd/nextbsd-userland/issues/709), epic E63 [nextbsd#801](https://github.com/nextbsd/nextbsd/issues/801)).
+
 ## Crash dumps over the network
 
 One computer can collect kernel crash dumps from the others, so you can look at a crash even when the crashed computer's own disk is the problem:
