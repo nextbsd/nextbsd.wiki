@@ -15,7 +15,7 @@ Both architectures package kexts, in `NextBSD-kernel-extensions`:
 | | amd64 | arm64 |
 |---|---|---|
 | **Kexts** | 17 | 7 |
-| **Graphics** | virtio-gpu, Bochs, VirtualBox, Intel, AMD, Radeon, NVIDIA | virtio-gpu |
+| **Graphics** | virtio-gpu, Bochs, VirtualBox, VMware SVGA, Intel, AMD, Radeon, NVIDIA | virtio-gpu, VMware SVGA |
 | **Network** | Intel wireless + Ethernet | — |
 
 ## Graphics (KMS)
@@ -31,14 +31,47 @@ The best-supported path today, because it is what CI boot-tests on every change.
 |---|---|:--:|:--:|
 | `VirtIOGraphics.kext` | virtio-gpu — QEMU, KVM, UTM | ✓ | ✓ |
 | `BochsGraphics.kext` | QEMU / Bochs VGA | ✓ | — |
-| `VBoxGraphics.kext` | VirtualBox (`80ee:beef`) | ✓ | — |
+| `VBoxGraphics.kext` | VirtualBox VBoxSVGA and VBoxVGA (`80ee:beef`) | ✓ | — |
+| `VMwareGraphics.kext` | VMware SVGA: VirtualBox VMSVGA, VMware (`15ad:0405`, `15ad:0406`) | ✓ | ✓ |
 
 `BochsGraphics` is the reference driver: CI boots a VM and verifies it binds.
 `VirtIOGraphics` is the one that matters on Apple Silicon, since virtio-gpu is
 what UTM gives an arm64 guest.
 
+`VMwareGraphics` drives VirtualBox's default adapter, VMSVGA, on both
+architectures. It is Linux's `vmwgfx` driver and has been run on VirtualBox
+only: on VMware Workstation, Fusion and ESXi it is untested.
+
 Most people run NextBSD in a VM, and one of these is what puts a console on the
 screen when they do.
+
+### Which display adapter to choose
+
+The Desktop needs one of the adapters below. On any other adapter the system
+still boots and answers `ssh`, but the screen stays on the boot picture, because
+WindowServer waits for a KMS display.
+
+| Virtual machine | Adapter | Works |
+|---|---|---|
+| VirtualBox, amd64 guest | VMSVGA (the default) | ✓ from image 27.0.0-230 |
+| VirtualBox, amd64 guest | VBoxSVGA | ✓ |
+| VirtualBox, arm64 guest (Apple silicon host) | VMSVGA | ✓ from image 27.0.0-230 |
+| QEMU, KVM | virtio-gpu (`-device virtio-gpu-pci`), or the standard VGA on amd64 | ✓ |
+| UTM | virtio-gpu | ✓ |
+| VMware Workstation, Fusion, ESXi | VMware SVGA | untested |
+| Hyper-V | synthetic video | no driver |
+
+On VirtualBox:
+
+- Resizing the VM window does not change the guest's resolution yet. Change it
+  from the guest with Displays, or as root:
+  `/usr/libexec/WindowServer/wsctl displays 1 mode 1600x900`
+  (`wsctl displays modes 1` lists the modes).
+- Use the Intel PRO/1000 network adapter (VirtualBox's default on amd64). With
+  the virtio network adapter an arm64 guest has no network and an amd64 guest
+  hangs during boot; a fix is in progress. Until it ships, either use the Intel
+  adapter or stop at the loader prompt and enter
+  `set hw.virtio.pci.transitional=1` before `boot`.
 
 ### Physical GPUs
 
@@ -196,10 +229,10 @@ Worth knowing before you plan around any of this:
 - **The graphics kext series is explicitly experimental.** It builds and boot-tests
   in CI, and `BochsGraphics` is verified binding inside a booted VM, but it is
   young code under active development.
-- **arm64 gets graphics, not much else.** Its seven kexts are the virtio-gpu
-  stack; the Bochs and VirtualBox drivers, every physical-GPU kext, and the
-  Intel network kexts are amd64 only. That is the right shape for now — an arm64
-  NextBSD overwhelmingly runs under UTM or QEMU, where virtio-gpu *is* the GPU.
+- **arm64 gets virtual graphics, not much else.** It has the virtio-gpu stack
+  and the VMware SVGA driver; the Bochs and VBoxSVGA drivers and every
+  physical-GPU kext are amd64 only. That is the right shape for now — an arm64
+  NextBSD overwhelmingly runs under UTM, QEMU or VirtualBox.
 - **Coverage is narrow by BSD standards.** This is a young project — the driver
   list above is the list, not a sample.
 - Kexts are built against the exact kernel config and source they will load into,
