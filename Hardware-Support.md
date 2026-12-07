@@ -67,11 +67,10 @@ On VirtualBox:
   from the guest with Displays, or as root:
   `/usr/libexec/WindowServer/wsctl displays 1 mode 1600x900`
   (`wsctl displays modes 1` lists the modes).
-- Use the Intel PRO/1000 network adapter (VirtualBox's default on amd64). With
-  the virtio network adapter an arm64 guest has no network and an amd64 guest
-  hangs during boot; a fix is in progress. Until it ships, either use the Intel
-  adapter or stop at the loader prompt and enter
-  `set hw.virtio.pci.transitional=1` before `boot`.
+- Both network adapters work: Intel PRO/1000 (VirtualBox's default on amd64)
+  and virtio-net (its default on arm64). virtio-net needs image 27.0.0-231 or
+  later; on an older image, use the Intel adapter, or stop at the loader prompt
+  and enter `set hw.virtio.pci.transitional=1` before `boot`.
 
 ### Physical GPUs
 
