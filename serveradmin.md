@@ -194,7 +194,7 @@ These are in Server under **Jails → Security**. A change takes effect when the
 | `sysvipc` | Off | SysV IPC, which some databases need |
 | `procfs` | Off | `/proc`, which some programs need. Programs in the jail can see each other's details there |
 
-With `procfs` on, NextBSD mounts `/proc` in the jail each time it starts. If the jail has a `/compat/linux/proc` folder by then, Linux's version is mounted there too, for Linux programs. The jail itself isn't allowed to mount anything.
+With `procfs` on, NextBSD mounts `/proc` in the jail each time it starts. Linux programs in the jail get the same file systems they have on the computer itself: `proc`, `sys`, `dev`, `dev/fd`, `dev/shm` and `tmp`, for those folders the jail has in `/compat/linux` by then. If you install Linux programs in a jail that's already running, restart it once. The jail itself isn't allowed to mount anything.
 
 ```sh
 serveradmin jail security nginx procfs on
