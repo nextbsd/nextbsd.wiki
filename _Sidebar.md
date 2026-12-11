@@ -14,6 +14,7 @@ www.nextbsd.org
 
 - [Desktop and Workspace](Desktop-and-Workspace)
 - [Server](Server)
+- [serveradmin Commands](serveradmin)
 - [Command Reference](Command-Reference)
 - [Service Management with launchd](Service-Management-with-launchd)
 - [User Management](User-Management)

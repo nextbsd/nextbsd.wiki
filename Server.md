@@ -1,6 +1,6 @@
 **Server** manages this NextBSD computer and every other NextBSD computer on your network, from one window. It's for people who have never used a shell: there's nothing to configure, and at most you type root's password once per computer.
 
-> **Status (November 2026).** Server.app ([apps-server](https://github.com/nextbsd/apps-server)), `serveradmin` and the Bonjour advertisement ([nextbsd-userland](https://github.com/nextbsd/nextbsd-userland)) are written and tested on UTM VMs, but aren't in images yet. Planned in E42 ([nextbsd/nextbsd#654](https://github.com/nextbsd/nextbsd/issues/654)); see the [plan](https://github.com/nextbsd/nextbsd-userland/wiki/E42-Server-App-Plan).
+> **Getting it.** Install Server from Software. The `serveradmin` command it uses comes with NextBSD.
 
 ## Your computers
 
@@ -21,7 +21,7 @@ Server connects to every computer as **root over Remote Login (SSH)**, this one 
 - Server's keys are in `~/Library/Server/keys`, with its own `known_hosts`.
 - A computer's identity is remembered the first time. If it ever changes, Server stops and says so.
 
-Each request runs **`serveradmin`** on that computer: one typed subcommand with checked arguments, answered in JSON. Server never runs a command it makes up. Everything Server does, you can also do in Terminal with `serveradmin`; see `man serveradmin`:
+Each request runs **`serveradmin`** on that computer: one typed subcommand with checked arguments, answered in JSON. Server never runs a command it makes up. Everything Server does, you can also do in Terminal with `serveradmin`; see the [serveradmin command reference](serveradmin):
 
 ```sh
 serveradmin status
@@ -49,6 +49,7 @@ A jail is a separate **FreeBSD** system running on a NextBSD computer, with its 
 - **Create Jail asks only for a name.** It's refused if this computer already has that jail, or anything on the network already answers `name.local`.
 - **Each jail** has its own `/etc`, `/var`, `/root`, `/home`, `/tmp` and `/usr/local`. Its settings are ZFS properties on its dataset (`org.nextbsd.jail:*`); there's no `jail.conf`. It's bridged onto your network, gets its address from DHCP, and announces `name.local` with Bonjour. Inside it, `uname -s` says FreeBSD.
 - **Move or Clone** a jail to another computer with the button, or by dragging it onto the computer in the sidebar. A clone needs a new name and gets its own keys and address. Both computers' bases must be the same FreeBSD release.
+- **Security** sets what a jail may do: raw sockets for `ping`, SysV IPC for some databases, and `/proc` for programs that need it ([jail security options](serveradmin#jail-security-options)).
 - **Wired Ethernet is required:** Wi-Fi can't be bridged.
 
 The datasets are `<pool>/jails/base` and `<pool>/jails/containers/<name>`, mounted under `/usr/local/jails`. The `org.nextbsd.jails` launchd job starts jails at boot.
@@ -70,5 +71,5 @@ Received dumps are listed with the panic message, under `/var/crash/<computer>` 
 
 ## See also
 
-- `man serveradmin`
+- [serveradmin command reference](serveradmin), or `man serveradmin`
 - Server Help, in the app's Help menu
