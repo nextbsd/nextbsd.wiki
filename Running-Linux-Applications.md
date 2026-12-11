@@ -4,7 +4,11 @@ which you build once with `nextbsd-linux-bootstrap` and then manage with Linux's
 own `apt`. Programs from it run as your normal user, with your home folder,
 alongside native ones.
 
-This page walks through it with Chromium as the example.
+This page walks through it with Firefox as the example.
+
+> **Chromium currently doesn't work.** Recent versions crash as they start. A
+> fix is planned for NextBSD 28.0 ([#902](https://github.com/nextbsd/nextbsd/issues/902)).
+> Use Firefox until then. See [Chromium](#chromium) for why.
 
 ## 1. Build the Linux root
 
@@ -32,7 +36,7 @@ Packages are installed as root, with `apt` running inside the root:
 
 ```sh
 chroot /compat/linux apt-get update
-chroot /compat/linux apt-get install chromium
+chroot /compat/linux apt-get install firefox-esr
 ```
 
 The first package that pulls in `tzdata` asks for your time zone. Answer it, or
@@ -63,13 +67,48 @@ running X session**:
 From a terminal **inside the X session**, not as root:
 
 ```sh
+/compat/linux/usr/lib/firefox-esr/firefox-esr &
+```
+
+**Use the program's own path**, `/compat/linux/usr/lib/firefox-esr/firefox-esr`,
+not `/compat/linux/usr/bin/firefox-esr`. The `bin` one is a shell script; run
+from outside the root, NextBSD's `/bin/sh` would run it and look for its files
+outside `/compat/linux`.
+
+To start it from an ssh session or a text console instead, log in as **the user
+who started X** and name the display:
+
+```sh
+DISPLAY=:0 /compat/linux/usr/lib/firefox-esr/firefox-esr &
+```
+
+To type just `firefox`, add an alias to your `~/.zshrc`:
+
+```sh
+alias firefox='/compat/linux/usr/lib/firefox-esr/firefox-esr'
+```
+
+### Chromium
+
+**Chromium crashes as it starts, and a fix is planned for NextBSD 28.0**
+([#902](https://github.com/nextbsd/nextbsd/issues/902)). It affects Chromium 154
+and later, and probably other programs built on those versions, such as Electron
+apps. You may see `Trace/BPT trap`, or `exited on signal 5` in `dmesg`.
+
+It used to work because Chromium changed, not NextBSD. Its processes share
+memory, and it now gets a read-only handle to that memory by opening
+`/proc/self/fd`. Linux returns a read-only handle there. NextBSD, like FreeBSD,
+returns the original, writable one. Chromium checks, and quits on purpose.
+
+Your mounts are fine. Leave `/compat/linux/dev/fd` mounted: other Linux programs,
+such as Claude Code, need it.
+
+The rest of this section is for a version of Chromium without the problem:
+
+```sh
 /compat/linux/usr/lib/chromium/chromium --no-sandbox &
 ```
 
-- **Use the program's own path**, `/compat/linux/usr/lib/chromium/chromium`, not
-  `/compat/linux/usr/bin/chromium`. The `bin` one is a shell script; run from
-  outside the root, NextBSD's `/bin/sh` would run it and look for its files
-  outside `/compat/linux`.
 - **`--no-sandbox` is required.** Chromium's Linux sandbox depends on Linux
   features the compatibility layer doesn't provide (namespaces and seccomp), so
   without the flag it refuses to start. The cost is that a malicious web page
@@ -95,19 +134,6 @@ From a terminal **inside the X session**, not as root:
   (for example `ANGLE (Intel, ...)` or `V3D 7.1`), not `llvmpipe` or
   `SwiftShader`. It needs an X server with GPU (DRI3) support; without it,
   Chromium falls back to software rendering whatever the flag.
-
-To start it from an ssh session or a text console instead, log in as **the user
-who started X** and name the display:
-
-```sh
-DISPLAY=:0 /compat/linux/usr/lib/chromium/chromium --no-sandbox &
-```
-
-To type just `chromium`, add an alias to your `~/.zshrc`:
-
-```sh
-alias chromium='/compat/linux/usr/lib/chromium/chromium --no-sandbox'
-```
 
 ## 5. Sound
 
@@ -228,6 +254,8 @@ runappimage ~/Downloads/Some.AppImage
 
 ## Troubleshooting
 
+- **Chromium stops with `Trace/BPT trap` or `signal 5`.** A known problem, to be
+  fixed in NextBSD 28.0. See [Chromium](#chromium).
 - **`linux: … unsupported …` lines in `dmesg`.** The compatibility layer notes
   each Linux feature a program asks for and doesn't get, such as `TCP_INFO`,
   some `prctl` options or `landlock`. Chromium prints hundreds of these. They
