@@ -95,7 +95,7 @@ alias firefox='/compat/linux/usr/lib/firefox-esr/firefox-esr'
 and later, and probably other programs built on those versions, such as Electron
 apps. You may see `Trace/BPT trap`, or `exited on signal 5` in `dmesg`.
 
-It used to work because Chromium changed, not NextBSD. Its processes share
+It used to work. Chromium changed, not NextBSD: its processes share
 memory, and it now gets a read-only handle to that memory by opening
 `/proc/self/fd`. Linux returns a read-only handle there. NextBSD, like FreeBSD,
 returns the original, writable one. Chromium checks, and quits on purpose.
