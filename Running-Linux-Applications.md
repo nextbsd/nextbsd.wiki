@@ -88,6 +88,33 @@ To type just `firefox`, add an alias to your `~/.zshrc`:
 alias firefox='/compat/linux/usr/lib/firefox-esr/firefox-esr'
 ```
 
+### Add it to XLibre's Applications menu
+
+In XLibre.app you can start a program from the **Applications** menu instead of
+typing its path. To add Firefox, run this in Terminal as your normal user:
+
+```sh
+defaults write XLibre XLibreApplications '({Name = "Firefox"; Command = "/compat/linux/usr/lib/firefox-esr/firefox-esr";})'
+```
+
+Then quit XLibre and open it again. Choose **Applications › Firefox**.
+
+To add more programs, list them all, separated by commas. Each time, the command
+replaces the whole list. A `Key` gives a program a shortcut, here **⌘K**:
+
+```sh
+defaults write XLibre XLibreApplications '(
+  {Name = "Firefox"; Command = "/compat/linux/usr/lib/firefox-esr/firefox-esr";},
+  {Name = "Clock"; Command = "xclock -digital"; Key = "k";}
+)'
+```
+
+To go back to just xterm:
+
+```sh
+defaults delete XLibre XLibreApplications
+```
+
 ### Chromium
 
 **Chromium crashes as it starts, and a fix is planned for NextBSD 28.0**
