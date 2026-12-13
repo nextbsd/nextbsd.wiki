@@ -4,7 +4,9 @@ which you build once with `nextbsd-linux-bootstrap` and then manage with Linux's
 own `apt`. Programs from it run as your normal user, with your home folder,
 alongside native ones.
 
-This page walks through it with Firefox as the example.
+This page walks through it with Firefox as the example. For programs that run
+in a terminal, see [Terminal programs](#6-terminal-programs), with opencode as
+the example.
 
 > **Chromium currently doesn't work.** Recent versions crash as they start. A
 > fix is planned for NextBSD 28.0 ([#902](https://github.com/nextbsd/nextbsd/issues/902)).
@@ -263,6 +265,134 @@ first.
 Volume is set on the NextBSD side, with `mixer` (for example
 `mixer vol=80 pcm=80`).
 
+## 6. Terminal programs
+
+Programs that run in a terminal don't draw through X, so they **don't need an X
+server**. Run them from Terminal, a text console or an ssh session. Steps 3 to 5
+don't apply to them.
+
+This section uses **opencode**, an AI coding agent, as the example. It is one
+program file, and its own installer puts it in your home folder, so you install
+and update it as your normal user, without root.
+
+### Install it
+
+As your normal user:
+
+```sh
+/compat/linux/usr/bin/curl -fsSL https://opencode.ai/v2/install | /compat/linux/bin/bash
+```
+
+- **Use the root's `curl` and `bash`.** NextBSD has no `bash`, and the installer
+  must run as a Linux program to choose the Linux download.
+- **Use the `v2` address.** `https://opencode.ai/install` installs the older
+  OpenCode 1.
+- It installs `~/.opencode/bin/opencode` and adds that folder to your `PATH` in
+  `~/.zshrc`.
+- It chooses the download for your machine itself, arm64 or amd64.
+- Nothing needs installing as root. opencode uses NextBSD's own `git`: a Linux
+  program that runs a command the root doesn't have gets NextBSD's.
+
+### Set its shell
+
+opencode runs commands through your login shell, zsh. Outside the root, the
+Linux zsh can't work out which folder it is in, so every command would run in
+`/` instead of in your project. Tell opencode to use bash instead:
+
+```sh
+mkdir -p ~/.config/opencode
+cat > ~/.config/opencode/opencode.jsonc <<'EOF'
+{
+  "shell": "/bin/bash"
+}
+EOF
+```
+
+If the file already exists, add the `"shell"` line to it instead. `/bin/bash` is
+the root's bash: Linux programs look in `/compat/linux` first.
+
+### Run it as your normal user
+
+Open a new Terminal window, so that `~/.zshrc` is read. Go to your project and
+start opencode:
+
+```sh
+cd ~/Documents/myproject
+opencode mini
+```
+
+**Use `opencode mini`.** Plain `opencode` opens the full-screen interface, which
+draws but doesn't respond to the keyboard (see
+[Troubleshooting](#troubleshooting)). `mini` is opencode's simpler interface,
+and it works. Type a request and press Return. Press **Control-C** twice to
+quit.
+
+For one request without the interface:
+
+```sh
+opencode run "Explain what this project does"
+```
+
+To type just `oc`, add an alias to your `~/.zshrc`:
+
+```sh
+alias oc='opencode mini'
+```
+
+- **It works on your files directly.** Your home folder is the same inside and
+  outside the root.
+- **The commands it runs are Linux ones** when the root has them (`ls`,
+  `bash`), and NextBSD's own otherwise (`git`, `pkg`).
+- **It keeps a background server running** after you quit.
+  `opencode service status` shows it; `opencode service stop` stops it.
+- It keeps its settings in `~/.config/opencode`, its sessions and logs in
+  `~/.local/share/opencode`, and the helper programs it downloads, such as
+  `ripgrep`, in `~/.cache/opencode`.
+
+**Start it from NextBSD, as above, not from inside the root with `chroot`.**
+That works too, but a background server started inside the root can't see
+NextBSD folders such as `/private/tmp`. If you have used it that way,
+run `opencode service stop` before starting it from NextBSD again.
+
+### Choose a model
+
+opencode needs an AI model to do anything. It comes with a few free models
+through its own service, which need no account or key. List them with:
+
+```sh
+opencode models
+```
+
+The ones whose names end in `-free` are free. The list changes over time. Choose
+one when you start:
+
+```sh
+opencode mini -m opencode/deepseek-v4.1-flash-free
+```
+
+Read opencode's terms for the free models before you use them on private code.
+
+To use your own account or key with a provider instead:
+
+```sh
+opencode auth login
+```
+
+Choose the provider from the list and follow its prompts. `opencode auth list`
+shows what you are signed in to.
+
+### Update it
+
+As your normal user:
+
+```sh
+opencode upgrade
+opencode service restart
+```
+
+`upgrade` replaces `~/.opencode/bin/opencode` with the newest version.
+`service restart` makes the background server use it.
+
 ## AppImages
 
 AppImages use the same Linux root. Run them with `runappimage`:
@@ -285,8 +415,20 @@ runappimage ~/Downloads/Some.AppImage
   fixed in NextBSD 28.0. See [Chromium](#chromium).
 - **`linux: … unsupported …` lines in `dmesg`.** The compatibility layer notes
   each Linux feature a program asks for and doesn't get, such as `TCP_INFO`,
-  some `prctl` options or `landlock`. Chromium prints hundreds of these. They
-  are harmless unless the program actually fails.
+  some `prctl` options or `landlock`. Chromium prints hundreds of these, and
+  opencode prints a few (`pidfd_open`, `madvise`, `prctl`). They are harmless
+  unless the program actually fails.
+- **opencode's full-screen interface doesn't respond to the keyboard.** It draws,
+  but ignores typing and Control-C, and keeps running after you close the
+  window. Use `opencode mini` instead. To stop it, close the window and run
+  `pkill -KILL -f .opencode/bin/opencode`. That also stops the background
+  server, which starts again when needed.
+- **opencode's commands run in `/`, with `zsh: Failed to get current directory`.**
+  opencode is using zsh. Set its shell to `/bin/bash`, as in
+  [Set its shell](#set-its-shell).
+- **opencode says `Location not found: /private/tmp/…`.** Its background server
+  was started inside the root, with `chroot`. Run `opencode service stop`, then
+  start opencode again from NextBSD.
 - **Blank or slow window in a virtual machine.** Without GPU acceleration the
   X server draws in software. If Chromium's window stays blank, add
   `--disable-gpu`.
