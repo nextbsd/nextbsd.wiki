@@ -5,8 +5,8 @@ own `apt`. Programs from it run as your normal user, with your home folder,
 alongside native ones.
 
 This page walks through it with Firefox as the example. For programs that run
-in a terminal, see [Terminal programs](#6-terminal-programs), with opencode as
-the example.
+in a terminal, see [Terminal programs](#6-terminal-programs), with opencode and
+Claude Code as the examples.
 
 > **Chromium currently doesn't work.** Recent versions crash as they start. A
 > fix is planned for NextBSD 28.0 ([#902](https://github.com/nextbsd/nextbsd/issues/902)).
@@ -393,6 +393,62 @@ opencode service restart
 `upgrade` replaces `~/.opencode/bin/opencode` with the newest version.
 `service restart` makes the background server use it.
 
+### Claude Code
+
+**Claude Code**, Anthropic's coding agent, installs and runs the same way: one
+program file in your home folder, installed as your normal user. You sign in
+with a Claude account (claude.ai) or an Anthropic Console account.
+
+**Install it.** As your normal user:
+
+```sh
+/compat/linux/usr/bin/curl -fsSL https://claude.ai/install.sh | /compat/linux/bin/bash
+```
+
+It installs `~/.local/bin/claude` and chooses the download for your machine,
+arm64 or amd64. Unlike opencode's installer, it doesn't change your `PATH`. Add
+that folder to it yourself:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
+**Set its shell.** Claude Code runs commands through your login shell too, and
+zsh has the same problem as with opencode. Have it use the root's bash:
+
+```sh
+echo 'export CLAUDE_CODE_SHELL=/bin/bash' >> ~/.zshrc
+```
+
+**Run it.** Open a new Terminal window, so that `~/.zshrc` is read, then:
+
+```sh
+cd ~/Documents/myproject
+claude
+```
+
+The full-screen interface works, keyboard included. The first time, it asks
+for a text style, then how to sign in:
+
+- Choose **Claude account with subscription** to use your claude.ai plan, or
+  **Anthropic Console account** to pay for API use.
+- NextBSD can't open a browser for it, so it shows a sign-in address. Open that
+  address in a browser, on this machine or any other, and sign in. Then copy the
+  code the page gives you and paste it into Claude Code.
+
+Type a request and press Return. Type `/exit`, or press **Control-C** twice, to
+quit. For one request without the interface:
+
+```sh
+claude -p "Explain what this project does"
+```
+
+- It keeps its settings and sign-in in `~/.claude` and `~/.claude.json`.
+- It updates itself in the background. `claude update` updates it now, and
+  `claude --version` shows the version.
+- As with opencode, start it from NextBSD, not from inside the root with
+  `chroot`.
+
 ## AppImages
 
 AppImages use the same Linux root. Run them with `runappimage`:
@@ -416,8 +472,8 @@ runappimage ~/Downloads/Some.AppImage
 - **`linux: … unsupported …` lines in `dmesg`.** The compatibility layer notes
   each Linux feature a program asks for and doesn't get, such as `TCP_INFO`,
   some `prctl` options or `landlock`. Chromium prints hundreds of these, and
-  opencode prints a few (`pidfd_open`, `madvise`, `prctl`). They are harmless
-  unless the program actually fails.
+  opencode and Claude Code print a few (`pidfd_open`, `madvise`, `prctl`). They
+  are harmless unless the program actually fails.
 - **opencode's full-screen interface doesn't respond to the keyboard.** It draws,
   but ignores typing and Control-C, and keeps running after you close the
   window. Use `opencode mini` instead. To stop it, close the window and run
@@ -425,7 +481,10 @@ runappimage ~/Downloads/Some.AppImage
   server, which starts again when needed.
 - **opencode's commands run in `/`, with `zsh: Failed to get current directory`.**
   opencode is using zsh. Set its shell to `/bin/bash`, as in
-  [Set its shell](#set-its-shell).
+  [Set its shell](#set-its-shell). For Claude Code, check that
+  `CLAUDE_CODE_SHELL=/bin/bash` is set, as in [Claude Code](#claude-code).
+- **`claude: command not found`.** `~/.local/bin` isn't in your `PATH`. Add it
+  as in [Claude Code](#claude-code), then open a new Terminal window.
 - **opencode says `Location not found: /private/tmp/…`.** Its background server
   was started inside the root, with `chroot`. Run `opencode service stop`, then
   start opencode again from NextBSD.
