@@ -4,6 +4,8 @@ which you build once with `nextbsd-linux-bootstrap` and then manage with Linux's
 own `apt`. Programs from it run as your normal user, with your home folder,
 alongside native ones.
 
+For FreeBSD programs, see [Running FreeBSD Applications](Running-FreeBSD-Applications).
+
 This page walks through it with Firefox as the example. For programs that run
 in a terminal, see [Terminal programs](#6-terminal-programs), with opencode and
 Claude Code as the examples.
@@ -506,5 +508,6 @@ runappimage ~/Downloads/Some.AppImage
 
 ## See also
 
+- [Running FreeBSD Applications](Running-FreeBSD-Applications)
 - [Installing Packages](Installing-Packages) for `NextBSD-xlibre`
 - [Installing Gershwin Desktop](Installing-Gershwin-Desktop)

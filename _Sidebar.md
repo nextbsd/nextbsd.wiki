@@ -34,6 +34,7 @@ www.nextbsd.org
 - [Power Management](Power-Management)
 - [Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)
 - [Running Linux Applications](Running-Linux-Applications)
+- [Running FreeBSD Applications](Running-FreeBSD-Applications)
 - [Filesystem Layout](Filesystem-Layout)
 
 ### Understanding it

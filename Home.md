@@ -41,6 +41,7 @@ If you have ten minutes and a spare VM, start with **[Getting Started](Getting-S
 | **[Power Management](Power-Management)** | Battery, sleep, the power button, `caffeinate`, scheduled wakes and shutting down, with `pmset` and `powerd`. |
 | **[Memory, Swap and Crash Dumps](Memory-Swap-and-Crash-Dumps)** | Swap files managed by `swapd`, encrypted swap, and saving kernel crash dumps. |
 | **[Running Linux Applications](Running-Linux-Applications)** | Build the Devuan root with `nextbsd-linux-bootstrap`, install with `apt`, run Firefox as your user. |
+| **[Running FreeBSD Applications](Running-FreeBSD-Applications)** | Build the FreeBSD root with `nextbsd-freebsd-bootstrap`, install FreeBSD packages, run them as your user. |
 | **[Filesystem Layout](Filesystem-Layout)** | The four-domain model, and where things actually live. |
 
 ## Understanding the design
