@@ -134,6 +134,44 @@ NextBSD's settings. Every program you
 start from it is FreeBSD's, with the root's `/usr/local/bin` first in `PATH`.
 Type `exit` to leave.
 
+### Building FreeBSD's source in the root
+
+The root can build FreeBSD's source tree, a kernel included, with FreeBSD's
+own compiler. Install the development tools first:
+
+```sh
+sudo nextbsd-freebsd pkg install -r FreeBSD-base FreeBSD-set-devel
+sudo nextbsd-freebsd pkg install git python3
+```
+
+Then, in a shell inside the root, set three things the build needs:
+
+```sh
+export UNAME_s=FreeBSD
+export MAKEOBJDIRPREFIX=$HOME/obj
+mkdir -p $MAKEOBJDIRPREFIX
+NB="WITHOUT_CLANG_BOOTSTRAP=yes WITHOUT_LLD_BOOTSTRAP=yes WITHOUT_ELFTOOLCHAIN_BOOTSTRAP=yes"
+cd ~/src
+make -j4 $NB kernel-toolchain
+make -j4 $NB buildkernel KERNCONF=GENERIC
+```
+
+- **`UNAME_s=FreeBSD`** is the important one. The root reports `NextBSD`, so
+  without it FreeBSD's build thinks it is cross-building from a foreign
+  system and stops with `Host tool '/bin/bash' is missing`.
+- **`MAKEOBJDIRPREFIX`** must point at a folder that already exists.
+- **The `WITHOUT_…_BOOTSTRAP` options** use the root's own clang instead of
+  building a new one first, which would take hours. That's safe when the
+  source is the same FreeBSD release as the root.
+- **Run `kernel-toolchain` before `buildkernel`.** `buildkernel` uses the
+  `config` it builds, not the one in the root, and fails with
+  `config: not found` without it.
+- **NextBSD's kernel** (nextbsd-kernel) is prepared by `ci/prepare-src.sh`,
+  written for its Linux build container. In the root it also needs GNU `sed`
+  first in `PATH` (`sudo nextbsd-freebsd pkg install gsed`, then a folder with
+  `sed` linked to `/usr/local/bin/gsed`), and its system-call step run as
+  plain `make -C sys/kern sysent` instead of through `make.py`.
+
 ## 6. Updating
 
 **Packages in the root**, including FreeBSD's security fixes for the root's
@@ -156,7 +194,8 @@ programs again.
 - **`uname` says NextBSD.** Inside the root, `uname -s` prints `NextBSD`, not
   `FreeBSD`: the kernel answers for NextBSD. FreeBSD's `pkg` still picks
   FreeBSD's packages, and nearly every program doesn't care. The rare install
-  script that checks `uname` may take a wrong turn.
+  script that checks `uname` may take a wrong turn; setting `UNAME_s=FreeBSD`
+  makes `uname` answer FreeBSD for that command.
 - **`ping`, `su` and other setuid programs don't work.** Normal users enter the
   root without the right to gain privileges, so setuid programs inside it can't.
   Administrators (members of `wheel`) enter without that limit. Use NextBSD's
