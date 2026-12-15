@@ -320,14 +320,17 @@ start opencode:
 
 ```sh
 cd ~/Documents/myproject
-opencode mini
+opencode
 ```
 
-**Use `opencode mini`.** Plain `opencode` opens the full-screen interface, which
-draws but doesn't respond to the keyboard (see
-[Troubleshooting](#troubleshooting)). `mini` is opencode's simpler interface,
-and it works. Type a request and press Return. Press **Control-C** twice to
-quit.
+Type a request and press Return. Press **Control-C** twice to quit.
+
+**Update NextBSD first.** Before build 259 (December 15, 2026), a bug in the
+Linux compatibility layer froze opencode's full-screen interface within
+seconds, and Claude Code's after a few minutes of work
+([Troubleshooting](#troubleshooting)). Run `sudo pkg upgrade` and restart. If
+you can't update yet, use `opencode mini`, opencode's simpler interface, which
+holds up longer.
 
 For one request without the interface:
 
@@ -338,7 +341,7 @@ opencode run "Explain what this project does"
 To type just `oc`, add an alias to your `~/.zshrc`:
 
 ```sh
-alias oc='opencode mini'
+alias oc='opencode'
 ```
 
 - **It works on your files directly.** Your home folder is the same inside and
@@ -369,7 +372,7 @@ The ones whose names end in `-free` are free. The list changes over time. Choose
 one when you start:
 
 ```sh
-opencode mini -m opencode/deepseek-v4.1-flash-free
+opencode -m opencode/deepseek-v4.1-flash-free
 ```
 
 Read opencode's terms for the free models before you use them on private code.
@@ -429,7 +432,9 @@ cd ~/Documents/myproject
 claude
 ```
 
-The full-screen interface works, keyboard included. The first time, it asks
+The full-screen interface works, keyboard included, on NextBSD build 259
+(December 15, 2026) or later (see [Run it as your normal user](#run-it-as-your-normal-user)).
+The first time, it asks
 for a text style, then how to sign in:
 
 - Choose **Claude account with subscription** to use your claude.ai plan, or
@@ -476,11 +481,15 @@ runappimage ~/Downloads/Some.AppImage
   some `prctl` options or `landlock`. Chromium prints hundreds of these, and
   opencode and Claude Code print a few (`pidfd_open`, `madvise`, `prctl`). They
   are harmless unless the program actually fails.
-- **opencode's full-screen interface doesn't respond to the keyboard.** It draws,
-  but ignores typing and Control-C, and keeps running after you close the
-  window. Use `opencode mini` instead. To stop it, close the window and run
-  `pkill -KILL -f .opencode/bin/opencode`. That also stops the background
-  server, which starts again when needed.
+- **opencode or Claude Code stops responding.** It draws, but ignores typing
+  and Control-C, and keeps running after you close the window. This was a bug
+  in the Linux compatibility layer: a Linux program's `epoll_pwait2()` left the
+  thread with a stale signal mask, and programs built with Bun deadlocked the
+  next time they paused their threads to collect garbage. It is fixed in build
+  259 (December 15, 2026): run `sudo pkg upgrade` and restart. To stop a
+  frozen one, close the window and run `pkill -KILL -f .opencode/bin/opencode`
+  (that also stops opencode's background server, which starts again when
+  needed) or `pkill -KILL -f .local/bin/claude`.
 - **opencode's commands run in `/`, with `zsh: Failed to get current directory`.**
   opencode is using zsh. Set its shell to `/bin/bash`, as in
   [Set its shell](#set-its-shell). For Claude Code, check that
