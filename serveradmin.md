@@ -163,6 +163,8 @@ Every jail on a computer shares one FreeBSD base system. Set it up once, before 
 | `jail create NAME` | Makes a jail and starts it |
 | `jail start NAME` | Starts a jail |
 | `jail start --all` | Starts every jail that's set to start with the computer |
+| `jail stop --all` | Stops every running jail (serverd runs it at shutdown) |
+| `jail linkup` | What serverd runs when the wired link comes up: the first time each boot it starts the jails set to start, then it only puts the port back into bridge0 |
 | `jail stop NAME` | Stops a jail |
 | `jail restart NAME` | Stops a jail and starts it again |
 | `jail delete NAME` | **Deletes a jail and everything in it**, even if it's running. It doesn't ask first |
@@ -226,7 +228,7 @@ One computer can collect the others' kernel crash dumps. [Server](Server#crash-d
 | `crashdumps collect on\|off` | Starts or stops collecting them here |
 | `crashdumps send COMPUTER` | Sends this computer's dumps to another one |
 | `crashdumps send off` | Stops sending them |
-| `crashdumps refresh` | Looks up the collecting computer's address again. This runs by itself at startup |
+| `crashdumps refresh` | Points crash dumps at the collecting computer again, with this computer's current address. serverd runs it whenever that address changes |
 | `crashdumps expect COMPUTER` | On the collecting computer, makes the folder for one that will send here |
 | `crashdumps list` | Lists the dumps collected here |
 | `crashdumps delete COMPUTER HOST N` | Deletes one. Use the values `list` shows, or `-` for `COMPUTER` if it isn't in a computer's folder |

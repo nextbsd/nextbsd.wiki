@@ -52,13 +52,13 @@ A jail is a separate **FreeBSD** system running on a NextBSD computer, with its 
 - **Security** sets what a jail may do: raw sockets for `ping`, SysV IPC for some databases, and `/proc` for programs that need it ([jail security options](serveradmin#jail-security-options)).
 - **Wired Ethernet is required:** Wi-Fi can't be bridged.
 
-The datasets are `<pool>/jails/base` and `<pool>/jails/containers/<name>`, mounted under `/usr/local/jails`. The `org.nextbsd.jails` launchd job starts jails at boot.
+The datasets are `<pool>/jails/base` and `<pool>/jails/containers/<name>`, mounted under `/usr/local/jails`. The `org.nextbsd.serverd` launchd job starts them at boot ([below](#starting-at-boot)).
 
-### Known limitation in 27.0: jails after a restart
+### Starting at boot
 
-The boot job starts jails once, early in startup, and only when the wired Ethernet link is already up. On some computers the link comes up a few seconds later, for example with a **Realtek 2.5GbE** port, and then the jails stay stopped. After a restart, open Server, go to **Jails** and click **Start** for each one (or run `serveradmin jail start --all` as root).
+Jails set to start do so as soon as the computer's wired Ethernet port has a connection, however late that is in startup (some ports, such as Realtek 2.5GbE, take several seconds). A jail you stop stays stopped until you start it or restart the computer. If the cable is unplugged, jails keep running and reach the network again when it's plugged back in. At shutdown, jails are stopped first.
 
-In NextBSD 28.0 jails become event-driven: they start when the wired link comes up and stop when the cable is unplugged, with nothing running in between ([nextbsd-userland#709](https://github.com/nextbsd/nextbsd-userland/issues/709), epic E63 [nextbsd#801](https://github.com/nextbsd/nextbsd/issues/801)).
+This is `serverd`, a small daemon that waits for the network to change and runs `serveradmin` when it does; it never polls. It runs only on a computer with jails set up or that sends its crash dumps somewhere. Its log is `/var/log/serverd.log`.
 
 ## Crash dumps over the network
 
