@@ -6,6 +6,19 @@ Kernel: 136 patches. 4 dropped, 12 fixed by hand, 4 merged by `git am --3way` an
 
 _Status: all of these apply in order to releng/15.2 (188a89823), and the tree they give matches the rebased branch. Kernel and world build on both architectures. The kernel PR's boot smoke tests fail, as expected, until the kexts are rebuilt (see "The kext ABI moved" below); this page will say when they pass._
 
+## Kext repos
+
+The kext repos build against the published kernel SDK, so their breakage only shows once the kernel is merged. On 15.2:
+
+| Repo | What broke | Why | Fix |
+|---|---|---|---|
+| kexts | `LinuxKpiWlan` not built | #36 built a patched copy of `linux_80211.c` to carry stable/15's station fix (dada5634d4d2). 15.2 includes it, so the patch failed as "previously applied". The copy's source list also lacked 15.2's new `linuxkpi_80211_pm.c`. | Build FreeBSD's `sys/modules/linuxkpi_wlan` again (kexts#59). The beta branch keeps the backport. |
+| graphics | `virtio_gpu` redefinitions | 15.2's LinuxKPI adds `vmemdup_user()` and `dma_sync_sgtable_for_device()`, which our `virtgpu_drv.h` defined itself. | Use LinuxKPI's (graphics#147). |
+| graphics | `lkpi_pci_msi_desc_alloc` conflicting types | We vendor LinuxKPI's `interrupt.h` for the #51 IRQ dispatcher; 15.2 added a prototype there (`unsigned int` argument) that our copy lacked. | Take 15.2's change into our copy. |
+| audio, nvidia | nothing | | Rebuilt as they were. |
+
+Check at each move: backports in the kext repos that the new branch already has, local shims that the new LinuxKPI now defines, and LinuxKPI headers we vendor (`graphics/lkpi/linux/`) against upstream's changes to the same files.
+
 ## The kext ABI moved
 
 15.2 changes LinuxKPI structures that the DRM kexts compile against: `struct scatterlist` gains `dma_length`, and `struct dev_pm_info` (embedded in `struct device`) gains `can_wakeup`. Kexts built against the 15.1 kernel still load, since both report ABI 27.1, but they crash. The kernel PR's smoke image uses the kexts published on `continuous`, so both smoke tests panicked right after a DRM driver attached. In QEMU, `virtio_gpu`'s `drm_gem_shmem_get_pages_sgt` handed a 15.1-shaped scatterlist to the kernel's `linux_dma_map_sg_attrs`. The same image without a GPU booted cleanly.
