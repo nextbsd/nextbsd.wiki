@@ -52,7 +52,7 @@ See also: [Release Channels](Release-Channels), and nextbsd-kernel's `.claude/sk
 
 1. Merge nextbsd-kernel (CI builds and boots it). main publishes `continuous` with `KERNEL-VERSION` 27.1.0 and the kernel SDK.
 2. Rebuild the kexts on main, by hand: nextbsd-kernel-extensions, -audio and -graphics, then -nvidia once graphics has published (`gh workflow run build.yml -R nextbsd/<repo> --ref main`). A kernel merge dispatches none of them, and a 27.0 kext refuses a 27.1 kernel.
-3. Merge nextbsd-freebsd-compat; its publish dispatches nextbsd-contrib and nextbsd-userland.
+3. Merge nextbsd-freebsd-compat. A merge publishes the world but does **not** start nextbsd-contrib or nextbsd-userland (only the full chain from nextbsd/freebsd-src does), so start both by hand on main once it has published: `gh workflow run build.yml -R nextbsd/nextbsd-contrib --ref main`, the same for nextbsd-userland. Their programs carry the world's `__FreeBSD_version`.
 4. When all of those have published, start nextbsd-pkg on main (the maintainer's call). It fails early if the world and kernel disagree, and names the build `27.1.0.1`.
 5. Start the image build on main (nextbsd/nextbsd). The ISOs are `NextBSD-*-27.1.0-1.iso`.
 6. Test switching both ways on fresh UTM VMs (nextbsd/nextbsd#996).
