@@ -2,7 +2,7 @@
 
 NextBSD 27.1.0, December 2026: main (Continuous) moved from releng/15.1 to releng/15.2; Beta stays on releng/15.1. This page records which of the kernel's patches (`nextbsd-kernel/patches`) and the world's (`nextbsd-freebsd-compat/patches`) broke and why. The method and the kinds of breakage, which come back at every move, are in [Minor version bump](Minor-Version-Bump#moving-to-a-new-freebsd-point-release). Each move gets its own page like this one: the next is 15.2 → 15.3.
 
-Kernel: 136 patches. 4 dropped, 12 fixed by hand, 4 merged by `git am --3way` and regenerated, and the other 116 applied as they were. World: 23 patches; 3 fixed by hand and 1 added. FreeBSD's LLVM moved from 19.1.7 to 21.1.8; NextBSD stays on clang 19.1.7.
+Kernel: 136 patches. 4 dropped, 12 fixed by hand, 4 merged by `git am --3way` and regenerated, and the other 116 applied as they were. World: 23 patches; 3 fixed by hand and 3 added. FreeBSD's LLVM moved from 19.1.7 to 21.1.8; NextBSD stays on clang 19.1.7.
 
 _Status: all of these apply in order to releng/15.2 (188a89823), and the tree they give matches the rebased branch. CI builds and boot tests are still to come; this page will say when they have passed._
 
@@ -22,7 +22,7 @@ _Status: all of these apply in order to releng/15.2 (188a89823), and the tree th
 | `0001` lkmnosys syscall band | Numbers taken | 15.2 adds system calls 603–605 (`pdopenpid`, `pddupfd`, `pdptrace`). Our 48 dynamic slots move to 606–653. mach.ko finds its slots at load and publishes them in `sysctl mach.syscall.<name>`, so nothing else hard-codes the numbers. |
 | `0029` reap orphans adopted by init | Surrounding lines, **and API changed** | `proc.h` lost a blank line next to our `P2_ORPHAN_AUTOREAP` (bit `0x04000000` is still free). Worse, it applied but was wrong: 15.2's `proc_reap()` takes a fifth argument, the reference being dropped. A zombie is freed only when no reference is left (`p_zombieref`: the parent's and an open process descriptor's). Our sweep stands in for the parent, so it now drops `PZOMBIEREF_PARENT`, and it skips zombies whose process descriptor is still open: those are freed when the descriptor closes. Without that skip, the sweep would find the same zombie again forever. |
 | `0037` flag processes orphaned onto the reaper | Restructured | 15.2's `procdesc_close()` now checks `p_zombieref` before reparenting. Our flag is set just before `proc_reparent()` in the branch that isn't traced, as before. |
-| `0038` LinuxKPI `dma_alloc_wc` | Surrounding lines | Our wrappers go before `struct lkpi_devres_dmam_coherent` in `linux_pci.c`. `0039` and `0043` then applied (cascade). |
+| `0038` LinuxKPI `dma_alloc_wc` | Surrounding lines, **and FreeBSD did part of the job** | Our wrappers go before `struct lkpi_devres_dmam_coherent` in `linux_pci.c`. `0039` and `0043` then applied (cascade). It applied, but the first build failed: 15.2 adds real `dma_alloc_noncoherent()`/`dma_free_noncoherent()` (ath11k Wi-Fi uses them), and `0038`'s stopgap versions defined them again. `0038` now leaves them to 15.2. A patch that applies can still clash with what the new branch added. |
 | `0054` map scatterlist entries one by one | Restructured | 15.2 fixed the sync directions in `linux_dma_map_sg_attrs()`/`unmap` (to device = PREWRITE, both = PREWRITE\|PREREAD). Our per-entry loop now uses 15.2's directions. |
 | `0055` zero from `dma_map_sg_attrs` is failure | Surrounding lines | Goes after 15.2's new `orig_nents` line in `dma_map_sgtable()`. |
 | `0082` extent-map swap pager | Surrounding lines | `geom_vfs.h` changed around our declarations. 15.2's new `g_vfs_close_unlocked()` calls `g_vfs_close()`, so our accounting still sees every close. |
@@ -44,6 +44,8 @@ _Status: all of these apply in order to releng/15.2 (188a89823), and the tree th
 | `0006` public libzstd | Surrounding lines | 15.2 dropped the `deprecated` source directory from libzstd's Makefile, and `ObsoleteFiles.inc` has newer entries at the top. |
 | `0018` loader images | Surrounding lines | `gfxfb_blt()` gained a shadow framebuffer path; our helper goes before it. |
 | `0024` libcasper `pdfork` fallback (new) | Version check flips | 15.2's Casper uses `pdfork(PD_NOWAITPID)` and retries without the flag on kernels that don't have it, but only when `__FreeBSD_version < 1700000`. At 27xxxxx that retry would be compiled out, though a NextBSD world can run on an older kernel while it upgrades or switches channels. `0024` keeps it. |
+| `0025` C++ warnings under clang 19 (new) | Compiler gate | 15.2's `bsd.sys.mk` turns off `-Wc++20-extensions`, `-Wc++23-lambda-attributes` and `-Wnullability-completeness` for C++ only from clang 21. Its libc++ 21 headers need that, and world builds with `-Wsystem-headers -Werror`, so with our clang 19 every C++ program failed. `0025` applies them from clang 19. The version audit couldn't see it: it is a `COMPILER_VERSION` gate in `share/mk`, not a `__FreeBSD_version` one. |
+| `0026` no zfsd, no libdevdctl (new) | Not needed | Both unused on NextBSD; libdevdctl was the first program to hit the `0025` failure, which is how we noticed (nextbsd/nextbsd#1045). |
 
 The version audit found nothing else new in the world. In the kernel it found OpenZFS's `nvpair.c` (`0106`, still needed) and `efiio.h` (world `0005`, still needed). `bnxt`'s check is true both ways and needs no patch.
 

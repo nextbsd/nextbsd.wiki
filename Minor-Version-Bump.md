@@ -118,7 +118,7 @@ NextBSD's `__FreeBSD_version` is 27xxxxx, above every FreeBSD version. Each new 
 
 #### The compiler moved (we don't follow)
 
-A point release can import a new LLVM. **NextBSD doesn't follow it within a major:** clang 19.1.7 is the compiler for all of NextBSD 27.x (FreeBSD 15.x), like an LTS distribution's toolchain, and LLVM moves with 16.0. This works because NextBSD's base ships no compiler; base only provides headers and libraries. At each move, check that the new libc++ still supports our clang, and that the kernel and world build with it. If one ever doesn't, the maintainer decides; LLVM is never bumped as a side effect. The rule is in the freebsd-base-bump skill.
+A point release can import a new LLVM. **NextBSD doesn't follow it within a major:** clang 19.1.7 is the compiler for all of NextBSD 27.x (FreeBSD 15.x), like an LTS distribution's toolchain, and LLVM moves with 16.0. This works because NextBSD's base ships no compiler; base only provides headers and libraries. At each move, check that the new libc++ still supports our clang, and that the kernel and world build with it. Also list FreeBSD's compiler-version gates above our clang (`git grep -nE 'COMPILER_VERSION\} *(>=|>) *2[0-9]{5}' -- '*.mk' '*Makefile*'`): FreeBSD tunes warnings for the compiler it ships, and a flag turned off only from a newer clang stays on for ours. At 15.2 that was `bsd.sys.mk`'s C++ warnings (world `0025`). If one ever doesn't, the maintainer decides; LLVM is never bumped as a side effect. The rule is in the freebsd-base-bump skill.
 
 ## Things that bit us
 
