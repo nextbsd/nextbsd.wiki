@@ -57,7 +57,7 @@ See also: [Release Channels](Release-Channels), and nextbsd-kernel's `.claude/sk
 5. Start the image build on main (nextbsd/nextbsd). The ISOs are `NextBSD-*-27.1.0-1.iso`.
 6. Test switching both ways on fresh UTM VMs (nextbsd/nextbsd#996).
 
-_Filled in as 27.1.0 is done; problems met go under "Things that bit us"._
+**27.1.0 (2026-12-21, about 1h40 from the kernel merge to the images):** kernel 04:25, kexts 04:25–04:33, world 04:12, contrib and userland 04:34–04:38, nextbsd-pkg 27.1.0.1 at 04:51 (its upgrade test took the published 27.0.0.291 to 27.1.0.1 on both architectures), images 05:17 (`NextBSD-*-27.1.0-1.iso`, installs boot `NextBSD/ROOT/27.1.0-1`). Still to do: the channel-switching test on VMs (nextbsd/nextbsd#996).
 
 ## Moving to a new FreeBSD point release
 
