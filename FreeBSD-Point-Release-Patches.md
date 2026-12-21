@@ -48,13 +48,13 @@ Before moving, list the FreeBSD functions our patches call or change, and diff e
 
 NextBSD's `__FreeBSD_version` is 27xxxxx, above every FreeBSD version. Each new branch adds code like `#if __FreeBSD_version < 1700000` or `>= 1600000`, which then takes the path FreeBSD meant for a future version. Audit the whole tree for these at every move. The audit must compare the numbers as numbers, not as text.
 
-### The compiler moved
+### The compiler moved (we don't follow)
 
-A point release can bring a new LLVM. NextBSD's toolchain builds its cross compiler to match base's compiler, so the toolchain must move too, and everything that builds with its LLVM. New compiler versions also add warnings, which can stop kernel and kext builds that use `-Werror`.
+A point release can import a new LLVM. **NextBSD doesn't follow it within a major:** clang 19.1.7 is the compiler for all of NextBSD 27.x (FreeBSD 15.x), like an LTS distribution's toolchain, and LLVM moves with 16.0. This works because NextBSD's base ships no compiler; base only provides headers and libraries. At each move, check that the new libc++ still supports our clang, and that the kernel and world build with it. If one ever doesn't, the maintainer decides; LLVM is never bumped as a side effect. The rule is in the freebsd-base-bump skill.
 
 ## releng/15.1 → releng/15.2 (27.1.0, December 2026)
 
-Kernel: 136 patches. 4 dropped, 12 fixed by hand, 4 merged by `git am --3way` and regenerated, and the other 116 applied as they were. World: 23 patches; 3 fixed by hand and 1 added. FreeBSD's LLVM moved from 19.1.7 to 21.1.8.
+Kernel: 136 patches. 4 dropped, 12 fixed by hand, 4 merged by `git am --3way` and regenerated, and the other 116 applied as they were. World: 23 patches; 3 fixed by hand and 1 added. FreeBSD's LLVM moved from 19.1.7 to 21.1.8; NextBSD stays on clang 19.1.7.
 
 _Status: all of these apply in order to releng/15.2 (188a89823), and the tree they give matches the rebased branch. CI builds and boot tests are still to come; this page will say when they have passed._
 
@@ -101,6 +101,6 @@ The version audit found nothing else new in the world. In the kernel it found Op
 
 ### Not a patch, but part of the move
 
-- **LLVM 19.1.7 → 21.1.8.** nextbsd-toolchain's cross clang, its static LLVM release (`llvm-static-<version>`, which nextbsd-mesa links into llvmpipe), its `/opt/mesa-clc` host libraries (with SPIRV-LLVM-Translator, which must match the LLVM major) and its on-device clang (triple `*-freebsd15.1`) all follow base's compiler.
+- **FreeBSD's LLVM went 19.1.7 → 21.1.8; ours didn't.** We first bumped the toolchain to match, then dropped it: 15.2's libc++ supports Clang 19 and later, FreeBSD's own CI cross-builds 15.2 with older clangs, and moving the compiler would also have moved GNUstep, the WebKit SDK, Mesa and the on-device clang. The toolchain, its static LLVM, mesa-clc and the on-device clang (triple `*-freebsd15.1`) stay as they are.
 - **Our fork had no `releng/15.2`.** freebsd-src's Sync Fork job now syncs both branches. Only `CHAIN_BRANCH` starts the build chain.
 - **The automatic kext builds don't start** (their dispatch token returns 403, nextbsd-kernel#463). Start them by hand after the kernel.
