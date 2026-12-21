@@ -70,4 +70,4 @@ _To be written when main moves to releng/15.2 (planned after 27.1.0). What's kno
 
 ## Things that bit us
 
-- (27.1.0) The package osversion: stamping 2701000 would have stopped Beta computers upgrading to Continuous. It stays the major's.
+- (27.1.0) Two different numbers look alike. The **system's** `__FreeBSD_version` (kernel and world, `uname -K`) goes up with the version: 2701000 for 27.1.0. The **label on each package** (pkg's osversion annotation, nextbsd-pkg `NBOSVERSION`) stays **2700000** for every 27.x: pkg refuses a package labelled above the running system, and a Beta computer running 27.0 reports 2700000, so a 2701000 label would have stopped Beta computers switching to Continuous.
