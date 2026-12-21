@@ -8,9 +8,9 @@ How NextBSD builds and ships more than one channel, what a computer does with th
 |---|---|---|---|
 | Continuous | `main` | on merge for components; by hand for nextbsd-pkg and images | 27.0.0 (27.1.0 from the FreeBSD 15.2 move) |
 | Beta | `beta` | by hand only | 27.0.0, on FreeBSD 15.1 |
-| Release | not yet | comes with 28.0 ([E80, #988](https://github.com/nextbsd/nextbsd/issues/988)) | — |
+| Release | not yet | a 27.x version (27.1.0 or later) or 28.0 ([E80, #988](https://github.com/nextbsd/nextbsd/issues/988)) | — |
 
-NextBSD 27.0 stays a Public Beta. The Release channel and the first full release come with 28.0 on FreeBSD 16.0.
+NextBSD 27.0 stays a Public Beta. The Release channel may start with a 27.x version such as 27.1.0, or with 28.0 on FreeBSD 16.0.
 
 ## One workflow, two branches
 
@@ -76,7 +76,9 @@ serveradmin update restart
 - **Minor** moves when Continuous moves on: `main` became **27.1.0** (2026-12-20, before its FreeBSD 15.2 move) while Beta stays 27.0.0, so every Continuous build is newer than every Beta build whatever the build numbers ([#794](https://github.com/nextbsd/nextbsd/issues/794)). The pkg ABI stays `NextBSD:27`, so switching stays an ordinary install. How to do a minor bump: [Minor version bump](Minor-Version-Bump).
 - **Build** is counted per version and starts at 1 (27.1.0.1), kept as `build/<version>.<n>` tags in nextbsd-pkg ([#997](https://github.com/nextbsd/nextbsd/issues/997)). Both channels share one count per version, so a number names exactly one build. 27.0.0 used run numbers up to 291, and its count continues from there.
 
-## Adding the Release channel (28.0)
+## Adding the Release channel
+
+- It can start with any version: a 27.x Release (27.1.0 or later) shares the pkg ABI `NextBSD:27` and the package label 2700000 with Beta and Continuous, so switching between all three is an ordinary install. A 28.0 Release needs the major upgrade path in E80 first.
 
 - `release.conf` is already on every computer, pointing at `release-<arch>`; the day nextbsd-pkg publishes `release-amd64`, Update.app lists Release with no update needed.
 - Decide the branch and release names for every repo the way Beta did (a `release` branch would need a release tag other than `release`).
