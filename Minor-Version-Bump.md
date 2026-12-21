@@ -66,7 +66,9 @@ _To be written when main moves to releng/15.2 (planned after 27.1.0). What's kno
 - **nextbsd/freebsd-src** (our fork) has no `releng/15.2` until it's synced; its Sync Fork workflow tracks only `releng/15.1` and starts the chain through nextbsd-toolchain. It must track both (old for Beta, new for main), and only the new one dispatches main's chain.
 - Where the base is pinned: nextbsd-toolchain `FREEBSD_BRANCH` (Dockerfiles and workflow; the kernel and world build from the `/usr/src` baked into the toolchain image), nextbsd-kernel and nextbsd-freebsd-compat `FREEBSD_BRANCH`, nextbsd-contrib's triple map (needs the minor: 2701000 → 15.2), nextbsd-pkg's VM `release:` for pkg-static, and nextbsd-kernel-extensions-graphics (`FREEBSD_BRANCH` still reads releng/15.0; `DRM_KMOD_REF`).
 - **drm-kmod** is pinned by tag (`drm_v6.12.85_3`) in nextbsd-kernel-extensions-graphics' workflow, so its `beta` branch keeps Beta's drm-kmod. Moving it is a pin and `graphics/drm-kmod-patches` change there.
-- A first look (2026-12-20): **27 of the kernel's 125 patches don't apply to releng/15.2** as they stand. Three are backports 15.2 already has (0104, 0105, 0127: drop them). The rest need rebasing: 0001, 0029, 0035–0039, 0043, 0054, 0055, 0073, 0081, 0082, 0084, 0086, 0090, 0092, 0096, 0102, 0112, 0113, 0120.
+- **The patches:** which ones broke at 15.2 and why, and how to rebase a series, are in [FreeBSD point-release move: what broke in our patches](FreeBSD-Point-Release-Patches). Kernel: 4 dropped, 16 rebased. World: 3 rebased, 1 added.
+- **LLVM:** 15.2 moves base's compiler from LLVM 19.1.7 to 21.1.8, so nextbsd-toolchain's LLVM pin (`llvm/source.env`) moves with it, and so does nextbsd-mesa's `LLVM_STATIC_TAG`.
+- **The kernel and world build from the toolchain image's `/usr/src`,** so nextbsd-toolchain must publish a 15.2 image before a kernel or world PR on 15.2 can build.
 
 ## Things that bit us
 
