@@ -4,7 +4,14 @@ NextBSD 27.1.0, December 2026: main (Continuous) moved from releng/15.1 to relen
 
 Kernel: 136 patches. 4 dropped, 12 fixed by hand, 4 merged by `git am --3way` and regenerated, and the other 116 applied as they were. World: 23 patches; 3 fixed by hand and 3 added. FreeBSD's LLVM moved from 19.1.7 to 21.1.8; NextBSD stays on clang 19.1.7.
 
-_Status: all of these apply in order to releng/15.2 (188a89823), and the tree they give matches the rebased branch. CI builds and boot tests are still to come; this page will say when they have passed._
+_Status: all of these apply in order to releng/15.2 (188a89823), and the tree they give matches the rebased branch. Kernel and world build on both architectures. The kernel PR's boot smoke tests fail, as expected, until the kexts are rebuilt (see "The kext ABI moved" below); this page will say when they pass._
+
+## The kext ABI moved
+
+15.2 changes LinuxKPI structures that the DRM kexts compile against: `struct scatterlist` gains `dma_length`, and `struct dev_pm_info` (embedded in `struct device`) gains `can_wakeup`. Kexts built against the 15.1 kernel still load, since both report ABI 27.1, but they crash. The kernel PR's smoke image uses the kexts published on `continuous`, so both smoke tests panicked right after a DRM driver attached. In QEMU, `virtio_gpu`'s `drm_gem_shmem_get_pages_sgt` handed a 15.1-shaped scatterlist to the kernel's `linux_dma_map_sg_attrs`. The same image without a GPU booted cleanly.
+
+So the kernel PR's smoke test **cannot pass before the merge**. The order is: merge the kernel, let it publish, rebuild every kext repo on its SDK, then re-run the kernel smoke test. Expect this at every point-release move: diff `sys/compat/linuxkpi/common/include` for struct changes to know in advance.
+
 
 ## Dropped (kernel)
 

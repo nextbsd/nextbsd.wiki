@@ -116,6 +116,10 @@ Before moving, list the FreeBSD functions our patches call or change, and diff e
 
 NextBSD's `__FreeBSD_version` is 27xxxxx, above every FreeBSD version. Each new branch adds code like `#if __FreeBSD_version < 1700000` or `>= 1600000`, which then takes the path FreeBSD meant for a future version. Audit the whole tree for these at every move. The audit must compare the numbers as numbers, not as text.
 
+#### The kext ABI moved
+
+A point release can change the layout of kernel or LinuxKPI structures kexts use (15.2: `struct scatterlist`, and `struct device` through `dev_pm_info`). The kext ABI version is NextBSD's minor (27.1 for 15.2), set before the move, so kexts built against the old base still match by version and load, then crash. The kernel PR's boot smoke test uses the published kexts, so it fails until the kernel is merged and every kext repo is rebuilt on its SDK. Diff `sys/compat/linuxkpi/common/include` (and `sys/sys/bus.h`, `sys/sys/kobj.h`) for struct changes before the move, so the failure is expected rather than a surprise.
+
 #### The compiler moved (we don't follow)
 
 A point release can import a new LLVM. **NextBSD doesn't follow it within a major:** clang 19.1.7 is the compiler for all of NextBSD 27.x (FreeBSD 15.x), like an LTS distribution's toolchain, and LLVM moves with 16.0. This works because NextBSD's base ships no compiler; base only provides headers and libraries. At each move, check that the new libc++ still supports our clang, and that the kernel and world build with it. Also list FreeBSD's compiler-version gates above our clang (`git grep -nE 'COMPILER_VERSION\} *(>=|>) *2[0-9]{5}' -- '*.mk' '*Makefile*'`): FreeBSD tunes warnings for the compiler it ships, and a flag turned off only from a newer clang stays on for ours. At 15.2 that was `bsd.sys.mk`'s C++ warnings (world `0025`). If one ever doesn't, the maintainer decides; LLVM is never bumped as a side effect. The rule is in the freebsd-base-bump skill.
