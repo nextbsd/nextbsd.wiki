@@ -73,8 +73,8 @@ serveradmin update restart
 
 - The version is the kernel's `kern.osrelease` (from `abi/ABI` in nextbsd-kernel); nextbsd-pkg uses it as the first part of every package version, `27.0.0.<build>`.
 - **Major** (27, 28) is in the pkg ABI (`NextBSD:27:<arch>`) and changes only with a new FreeBSD major: 28.0 = FreeBSD 16.0.
-- **Minor** moves when Continuous moves on: the FreeBSD 15.2 move makes `main` **27.1.0** while Beta stays 27.0.0, so every Continuous build is newer than every Beta build whatever the build numbers ([#794](https://github.com/nextbsd/nextbsd/issues/794)). The pkg ABI stays `NextBSD:27`, so switching stays an ordinary install.
-- **Build** is today nextbsd-pkg's workflow run number, shared by both channels, so a number names exactly one build. Not decided yet: a counter per version that starts again at 1 (kept as git tags in nextbsd-pkg).
+- **Minor** moves when Continuous moves on: `main` became **27.1.0** (2026-12-20, before its FreeBSD 15.2 move) while Beta stays 27.0.0, so every Continuous build is newer than every Beta build whatever the build numbers ([#794](https://github.com/nextbsd/nextbsd/issues/794)). The pkg ABI stays `NextBSD:27`, so switching stays an ordinary install. How to do a minor bump: [Minor version bump](Minor-Version-Bump).
+- **Build** is counted per version and starts at 1 (27.1.0.1), kept as `build/<version>.<n>` tags in nextbsd-pkg ([#997](https://github.com/nextbsd/nextbsd/issues/997)). Both channels share one count per version, so a number names exactly one build. 27.0.0 used run numbers up to 291, and its count continues from there.
 
 ## Adding the Release channel (28.0)
 

@@ -1,0 +1,73 @@
+# Minor version bump (27.1.0, 27.2.0, …)
+
+How NextBSD moves `main` (Continuous) to a new minor version while the `beta` branches keep the old one. Written while doing **27.0.0 → 27.1.0** (December 2026, E82 nextbsd/nextbsd#990). Expect to do it again for 27.2.0 a few months later. FreeBSD 16.0 will be NextBSD 28.0: a new *major* also changes the pkg ABI and needs more planning (nextbsd-kernel's `freebsd-base-bump` skill).
+
+A minor bump comes in two parts, which can be done on different days:
+
+1. **The version**: the number in `uname -r`, the banner, the packages, the ISO names, and the kext ABI. 27.1.0 did this first, still on FreeBSD 15.1.
+2. **The FreeBSD base**: moving to the next point release (releng/15.2). See [Moving to a new FreeBSD point release](#moving-to-a-new-freebsd-point-release) below.
+
+See also: [Release Channels](Release-Channels), and nextbsd-kernel's `.claude/skills/freebsd-base-bump/SKILL.md` (the `__FreeBSD_version` rules, the gate audit, every place the base is pinned).
+
+## The numbers
+
+| | 27.0.0 (Beta) | 27.1.0 (Continuous) | Changed where |
+|---|---|---|---|
+| `uname -r`, banner, `KERNEL-VERSION` | 27.0.0 | 27.1.0 | nextbsd-kernel `abi/ABI` |
+| Kext ABI (`KERNEL-ABI-VERSION`) | 27.0 | 27.1 | follows `abi/ABI` |
+| `__FreeBSD_version`, `uname -K` (kernel) | 2700000 | 2701000 | worked out from `abi/ABI` |
+| `__FreeBSD_version` (world, `osreldate.h`) | 2700000 | 2701000 | nextbsd-freebsd-compat `NEXTBSD_VERSION` |
+| pkg ABI | `NextBSD:27:<arch>` | **unchanged** | (only a new major changes it) |
+| Package osversion annotation | 2700000 | **2700000, unchanged** | nextbsd-pkg `NBOSVERSION` (see below) |
+| Package and ISO version | 27.0.0.291 / 27.0.0-291 | **27.1.0.1** / 27.1.0-1 | nextbsd-pkg build-number job |
+
+`__FreeBSD_version` = major×100000 + minor×1000 + patch×10.
+
+**Why a minor bump with each FreeBSD point release:** pkg compares versions part by part, so every 27.1.0.N is newer than every 27.0.0.M, whatever the build numbers. Continuous stays above Beta, and switching channels is an ordinary install.
+
+**Why the pkg ABI and the package osversion don't move:** pkg refuses a repository whose ABI differs from the system's, and refuses a package whose osversion is above the running system's ("Newer FreeBSD version for package … running kernel: 2700000"). An update runs from the old system, so either change would stop a 27.0 computer (Beta) from upgrading to 27.1 (Continuous). NextBSD's pkg works out the running value from `uname -r` (27.0.0 → 2700000), so packages stamped with the major's value (2700000) install on every 27.x.
+
+**Build numbers start again at 1 for each version** (nextbsd/nextbsd#997). nextbsd-pkg's `number` job counts the `build/<version>.<n>` tags in nextbsd-pkg and claims the next one as a tag; both channels share one count per version. Boot environments (`27.1.0-1`), Update.app and pkg all compare the whole version, so 27.1.0-1 is newer than 27.0.0-291.
+
+## Before starting
+
+- The `beta` branches must exist in every repo that changes (see [Release Channels](Release-Channels)). Beta keeps building the old version from them.
+- From here on, `beta` is **no longer a fast-forward of `main`** in the repos that change (nextbsd-kernel, nextbsd-freebsd-compat, and later the base-move repos). A fix Beta needs is picked onto `beta` by hand.
+- If any build of the old version may still be made after the bump, make sure nextbsd-pkg has its highest build tagged (27.0.0: `build/27.0.0.290` and `.291` were tagged on the commit that built them, so Beta continues at 292).
+
+## Part 1: the version
+
+### Changes (one number per repo)
+
+| Repo | Change |
+|---|---|
+| nextbsd-kernel | `abi/ABI`: `version 27.1.0`. README's version section. `ci/prepare-src.sh` works out `__FreeBSD_version` from it, so nothing else. (27.1.0: nextbsd-kernel#487) |
+| nextbsd-freebsd-compat | `NEXTBSD_VERSION: 27.1.0` in `.github/workflows/build.yml`. (27.1.0: nextbsd-freebsd-compat#102) |
+| nextbsd-pkg | Nothing for a minor. It takes the version from the kernel's `KERNEL-VERSION` and checks the world agrees. (The per-version count came in nextbsd-pkg#75.) |
+| nextbsd-contrib | Nothing for a minor: its triple map keys on the major (`__FreeBSD_version / 100000` = 27 → `freebsd15.1`). For the FreeBSD base move it needs the minor (Part 2). |
+| Kext repos | No edits: `KERNEL-ABI-VERSION` comes from the kernel SDK. They must be **rebuilt** on the new kernel. |
+| Apps | Nothing: apps' own `CFBundleVersion` values (27.0 in apps-settings) are app versions, not the system's. Update.app and About read SystemVersion.plist. |
+
+### Order
+
+1. Merge nextbsd-kernel (CI builds and boots it). main publishes `continuous` with `KERNEL-VERSION` 27.1.0 and the kernel SDK.
+2. Rebuild the kexts on main, by hand: nextbsd-kernel-extensions, -audio and -graphics, then -nvidia once graphics has published (`gh workflow run build.yml -R nextbsd/<repo> --ref main`). A kernel merge dispatches none of them, and a 27.0 kext refuses a 27.1 kernel.
+3. Merge nextbsd-freebsd-compat; its publish dispatches nextbsd-contrib and nextbsd-userland.
+4. When all of those have published, start nextbsd-pkg on main (the maintainer's call). It fails early if the world and kernel disagree, and names the build `27.1.0.1`.
+5. Start the image build on main (nextbsd/nextbsd). The ISOs are `NextBSD-*-27.1.0-1.iso`.
+6. Test switching both ways on fresh UTM VMs (nextbsd/nextbsd#996).
+
+_Filled in as 27.1.0 is done; problems met go under "Things that bit us"._
+
+## Moving to a new FreeBSD point release
+
+_To be written when main moves to releng/15.2 (planned after 27.1.0). What's known already:_
+
+- **nextbsd/freebsd-src** (our fork) has no `releng/15.2` until it's synced; its Sync Fork workflow tracks only `releng/15.1` and starts the chain through nextbsd-toolchain. It must track both (old for Beta, new for main), and only the new one dispatches main's chain.
+- Where the base is pinned: nextbsd-toolchain `FREEBSD_BRANCH` (Dockerfiles and workflow; the kernel and world build from the `/usr/src` baked into the toolchain image), nextbsd-kernel and nextbsd-freebsd-compat `FREEBSD_BRANCH`, nextbsd-contrib's triple map (needs the minor: 2701000 → 15.2), nextbsd-pkg's VM `release:` for pkg-static, and nextbsd-kernel-extensions-graphics (`FREEBSD_BRANCH` still reads releng/15.0; `DRM_KMOD_REF`).
+- **drm-kmod** is pinned by tag (`drm_v6.12.85_3`) in nextbsd-kernel-extensions-graphics' workflow, so its `beta` branch keeps Beta's drm-kmod. Moving it is a pin and `graphics/drm-kmod-patches` change there.
+- A first look (2026-12-20): **27 of the kernel's 125 patches don't apply to releng/15.2** as they stand. Three are backports 15.2 already has (0104, 0105, 0127: drop them). The rest need rebasing: 0001, 0029, 0035–0039, 0043, 0054, 0055, 0073, 0081, 0082, 0084, 0086, 0090, 0092, 0096, 0102, 0112, 0113, 0120.
+
+## Things that bit us
+
+- (27.1.0) The package osversion: stamping 2701000 would have stopped Beta computers upgrading to Continuous. It stays the major's.
