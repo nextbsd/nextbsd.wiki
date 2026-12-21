@@ -1,64 +1,12 @@
-# FreeBSD point-release move: what broke in our patches
+# FreeBSD 15.1 → 15.2: what broke in our patches
 
-NextBSD carries source patches on top of FreeBSD: the kernel's in `nextbsd-kernel/patches`, the world's in `nextbsd-freebsd-compat/patches`. When main moves to a new FreeBSD branch (releng/15.1 → releng/15.2, then 15.3, 16.0…), some of them stop applying, and some still apply but are wrong. This page records what broke at each move and why, grouped by kind, because the same kinds come back every time.
-
-The build order and the pins are in [Minor version bump](Minor-Version-Bump#moving-to-a-new-freebsd-point-release).
-
-## How to rebase a series
-
-1. Check out the new branch, and fetch the old one into the same checkout (shallow is fine). `git am --3way` needs the old files to merge against.
-2. Replay the series with `git am --3way`, one patch at a time. Stop at the first failure.
-3. When the 3-way merge can't do it, reset the files, run `git apply --reject` on that patch, and place each `.rej` hunk by hand in the new code. Read the new code around it first: the hunk may belong somewhere else now.
-4. `git am --continue`, and go on.
-5. When every patch is in, regenerate **every** patch file from the commits (`git format-patch --zero-commit`), not only the ones fixed by hand. A patch that `git am --3way` merged by itself still fails the build's plain `git apply`.
-6. Check the result: apply the stored patch files with plain `git apply`, in `series` order, to a clean checkout of the new branch. Then compare that tree with the rebased branch; there must be no difference.
-7. Look again at every patch that changes or calls a FreeBSD function. A patch can apply without a conflict and still be wrong (see "Applies, but the API changed" below).
-
-## Kinds of breakage
-
-### Already in FreeBSD: drop the patch
-
-Backports from FreeBSD main reach the next point release. Look for them first.
-
-- `git apply -R --check` finds a backport that is in the new branch exactly as we carried it.
-- Upstream often changes a fix slightly on the way, so it no longer reverses cleanly. Then grep the new branch for the lines the patch adds. If they are all there, drop it.
-- A NextBSD patch can be made unneeded by FreeBSD doing the same job its own way. Read what the new branch does before rebasing the patch.
-
-### Only the surrounding lines changed
-
-Most failures. The patch's own lines are still right, but FreeBSD changed the lines around them: a new `#define` next to ours, a function moved, a comment reworded, a blank line gone. Place the hunk by hand in the same spot.
-
-One failure can cause others: a later patch that depends on an earlier one fails only because the earlier one did. Fix the first failure and replay again before working on the later ones.
-
-### FreeBSD restructured the code
-
-FreeBSD moved the code our patch touches into a helper, split a function, or renamed things. Find where the same work happens now, and make the same change there. Our change itself stays the same.
-
-### Numbers FreeBSD has now taken
-
-FreeBSD adds system calls, flags and IDs. A patch that reserves a range of numbers must move above whatever FreeBSD now uses.
-
-### Applies, but the API changed
-
-The dangerous kind. A FreeBSD function gets a new argument or a new rule, and our code calls it the old way. A missing argument stops the compile. A changed rule doesn't, and the patch still looks fine.
-
-Before moving, list the FreeBSD functions our patches call or change, and diff each one between the old and new branch.
-
-### Version checks that flip
-
-NextBSD's `__FreeBSD_version` is 27xxxxx, above every FreeBSD version. Each new branch adds code like `#if __FreeBSD_version < 1700000` or `>= 1600000`, which then takes the path FreeBSD meant for a future version. Audit the whole tree for these at every move. The audit must compare the numbers as numbers, not as text.
-
-### The compiler moved (we don't follow)
-
-A point release can import a new LLVM. **NextBSD doesn't follow it within a major:** clang 19.1.7 is the compiler for all of NextBSD 27.x (FreeBSD 15.x), like an LTS distribution's toolchain, and LLVM moves with 16.0. This works because NextBSD's base ships no compiler; base only provides headers and libraries. At each move, check that the new libc++ still supports our clang, and that the kernel and world build with it. If one ever doesn't, the maintainer decides; LLVM is never bumped as a side effect. The rule is in the freebsd-base-bump skill.
-
-## releng/15.1 → releng/15.2 (27.1.0, December 2026)
+NextBSD 27.1.0, December 2026: main (Continuous) moved from releng/15.1 to releng/15.2; Beta stays on releng/15.1. This page records which of the kernel's patches (`nextbsd-kernel/patches`) and the world's (`nextbsd-freebsd-compat/patches`) broke and why. The method and the kinds of breakage, which come back at every move, are in [Minor version bump](Minor-Version-Bump#moving-to-a-new-freebsd-point-release). Each move gets its own page like this one: the next is 15.2 → 15.3.
 
 Kernel: 136 patches. 4 dropped, 12 fixed by hand, 4 merged by `git am --3way` and regenerated, and the other 116 applied as they were. World: 23 patches; 3 fixed by hand and 1 added. FreeBSD's LLVM moved from 19.1.7 to 21.1.8; NextBSD stays on clang 19.1.7.
 
 _Status: all of these apply in order to releng/15.2 (188a89823), and the tree they give matches the rebased branch. CI builds and boot tests are still to come; this page will say when they have passed._
 
-### Dropped (kernel)
+## Dropped (kernel)
 
 | Patch | Why |
 |---|---|
@@ -67,7 +15,7 @@ _Status: all of these apply in order to releng/15.2 (188a89823), and the tree th
 | `0105` cuse server cleanup | Backport; in 15.2 with small changes. It no longer reverses, but all 14 lines it adds are in 15.2's `cuse.c`. |
 | `0127` linux epoll_pwait signal mask | Backport; in 15.2. |
 
-### Fixed by hand (kernel)
+## Fixed by hand (kernel)
 
 | Patch | Kind | What changed in 15.2 and what we did |
 |---|---|---|
@@ -84,11 +32,11 @@ _Status: all of these apply in order to releng/15.2 (188a89823), and the tree th
 | `0113` `ostype` jail parameter | Restructured | 15.2 names jail options with `JAIL_PARAM_*` macros. Ours stays a literal `"ostype"`, next to `osrelease` as before. |
 | `0120` kick the reap sweep from `procdesc_close` | Restructured | 15.2 moved the unlocking into a new `procdesc_close_tail()`. Our kick must run with no locks held, so it goes after that call. |
 
-### Merged by `git am --3way`, regenerated (kernel)
+## Merged by `git am --3way`, regenerated (kernel)
 
 `0036`, `0081`, `0090` and `0092` applied with a 3-way merge but not with the build's plain `git apply`. Only their context lines changed.
 
-### World
+## World
 
 | Patch | Kind | What changed in 15.2 and what we did |
 |---|---|---|
@@ -99,7 +47,7 @@ _Status: all of these apply in order to releng/15.2 (188a89823), and the tree th
 
 The version audit found nothing else new in the world. In the kernel it found OpenZFS's `nvpair.c` (`0106`, still needed) and `efiio.h` (world `0005`, still needed). `bnxt`'s check is true both ways and needs no patch.
 
-### Not a patch, but part of the move
+## Not a patch, but part of the move
 
 - **FreeBSD's LLVM went 19.1.7 → 21.1.8; ours didn't.** We first bumped the toolchain to match, then dropped it: 15.2's libc++ supports Clang 19 and later, FreeBSD's own CI cross-builds 15.2 with older clangs, and moving the compiler would also have moved GNUstep, the WebKit SDK, Mesa and the on-device clang. The toolchain, its static LLVM, mesa-clc and the on-device clang (triple `*-freebsd15.1`) stay as they are.
 - **Our fork had no `releng/15.2`.** freebsd-src's Sync Fork job now syncs both branches. Only `CHAIN_BRANCH` starts the build chain.
