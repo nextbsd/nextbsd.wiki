@@ -4,7 +4,7 @@ NextBSD 27.1.0, December 2026: main (Continuous) moved from releng/15.1 to relen
 
 Kernel: 136 patches. 4 dropped, 12 fixed by hand, 4 merged by `git am --3way` and regenerated, and the other 116 applied as they were. World: 23 patches; 3 fixed by hand and 3 added. FreeBSD's LLVM moved from 19.1.7 to 21.1.8; NextBSD stays on clang 19.1.7.
 
-_Status: all of these apply in order to releng/15.2 (188a89823), and the tree they give matches the rebased branch. Kernel and world build on both architectures. The kernel PR's boot smoke tests fail, as expected, until the kexts are rebuilt (see "The kext ABI moved" below); this page will say when they pass._
+_Status: done (2026-12-22). Kernel, world, contrib, userland and all four kext repos build on releng/15.2; the kernel smoke tests pass with the rebuilt kexts. Continuous 27.1.0.3 packages and images are published, and their install, image and live-ISO tests passed. Beta stays on releng/15.1._
 
 ## Kext repos
 
